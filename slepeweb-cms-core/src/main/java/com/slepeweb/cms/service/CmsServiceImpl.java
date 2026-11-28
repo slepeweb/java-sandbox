@@ -69,6 +69,16 @@ public class CmsServiceImpl implements CmsService {
 		return ! isEditorialContext();
 	}
 	
+	private boolean stagingContext;
+	
+	public void setstagingContext(boolean b) {
+		this.stagingContext = b;
+	}
+	
+	public boolean isStagingContext() {
+		return this.stagingContext;
+	}
+	
 	/*
 	 * This is the storefront context. WARNING: this code has had very little usage or testing for
 	 * too long.

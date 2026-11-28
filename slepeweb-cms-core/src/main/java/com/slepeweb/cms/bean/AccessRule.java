@@ -6,18 +6,22 @@ public class AccessRule extends CmsBean {
 
 	private static final long serialVersionUID = 3525217730680353953L;
 	private Long id, siteId;
-	private String name, mode, tagPattern, templatePattern, itemPathPattern, ownerIdPattern, rolePattern;
-	private boolean access, enabled;
+	private String name, mode, tagPattern, typePattern, templatePattern, itemPathPattern, ownerIdPattern, rolePattern;
+	private boolean enabled;
+	private int access, ordering;
 
 	@Override
 	public String toString() {
 		StringBuilder sb = new StringBuilder();
+		append("id", String.valueOf(this.id), sb);
 		append("name", this.name, sb);
+		append("itemtype", this.typePattern, sb);
+		append("template", this.templatePattern, sb);
 		append("tag", this.tagPattern, sb);
 		append("ownerId", this.ownerIdPattern, sb);
 		append("itemPath", this.itemPathPattern, sb);
-		append("access", String.valueOf(this.access), sb);
 		append("role2access", this.rolePattern, sb);
+		append("action", String.valueOf(this.access), sb);
 		return sb.toString();
 	}
 	
@@ -26,7 +30,7 @@ public class AccessRule extends CmsBean {
 			if (sb.length() > 0) {
 				sb.append(", ");
 			}
-			sb.append(name).append("=").append(value);
+			sb.append(name).append(": ").append(value);
 		}
 	}
 	
@@ -140,6 +144,15 @@ public class AccessRule extends CmsBean {
 		return this;
 	}
 
+	public String getTypePattern() {
+		return negateIf(typePattern);
+	}
+
+	public AccessRule setTypePattern(String pattern) {
+		this.typePattern = pattern;
+		return this;
+	}
+
 	public String getTemplatePattern() {
 		return negateIf(templatePattern);
 	}
@@ -158,17 +171,30 @@ public class AccessRule extends CmsBean {
 		return this;
 	}
 
-	public boolean isAccess() {
+	public int getAccess() {
 		return access;
+	}
+
+	public AccessRule setAccess(int action) {
+		this.access = action;
+		return this;
+	}
+
+	public int getOrdering() {
+		return ordering;
+	}
+
+	public AccessRule setOrdering(int ordering) {
+		this.ordering = ordering;
+		return this;
 	}
 
 	public boolean givesAccess() {
-		return access;
+		return this.access == 1 || this.access == 0;
 	}
 
-	public AccessRule setAccess(boolean access) {
-		this.access = access;
-		return this;
+	public boolean considerNextRule() {
+		return this.access == 0;
 	}
 
 	public boolean isEnabled() {

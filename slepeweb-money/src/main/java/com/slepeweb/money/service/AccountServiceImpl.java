@@ -234,8 +234,17 @@ public class AccountServiceImpl extends BaseServiceImpl implements AccountServic
 		return this.jdbcTemplate.update("delete from account where id = ?", id);
 	}
 	
-	public void saveBalance(Account a) {
+	private void saveBalance(Account a) {
 		this.jdbcTemplate.update("update account set balance = ? where id = ?", a.getBalance(), a.getId());
 		LOG.info(String.format("Account balance for %s updated to £%s", a.getName(), Util.formatPounds(a.getBalance())));
 	}
+
+	public void adjustBalance(long amount, long accountId) {
+		Account a = get(accountId);
+		if (a != null) {
+			a.setBalance(a.getBalance() + amount);
+			saveBalance(a);
+		}
+	}
+	
 }

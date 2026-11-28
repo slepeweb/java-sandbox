@@ -23,6 +23,8 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
@@ -43,6 +45,8 @@ import com.slepeweb.cms.bean.Field.FieldType;
 import com.slepeweb.cms.bean.FieldForType;
 import com.slepeweb.cms.bean.FieldValue;
 import com.slepeweb.cms.bean.FieldValueSet;
+import com.slepeweb.cms.bean.Host;
+import com.slepeweb.cms.bean.Host.HostType;
 import com.slepeweb.cms.bean.Item;
 import com.slepeweb.cms.bean.ItemGist;
 import com.slepeweb.cms.bean.ItemIdentifier;
@@ -59,6 +63,7 @@ import com.slepeweb.cms.bean.MoverItem.RelativeLocation;
 import com.slepeweb.cms.bean.Ownership;
 import com.slepeweb.cms.bean.RestResponse;
 import com.slepeweb.cms.bean.Site;
+import com.slepeweb.cms.bean.SolrDocument4Cms;
 import com.slepeweb.cms.bean.SolrParams4Cms;
 import com.slepeweb.cms.bean.StickyAddNewControls;
 import com.slepeweb.cms.bean.Template;
@@ -75,6 +80,7 @@ import com.slepeweb.cms.json.LinkParams;
 import com.slepeweb.cms.service.CookieService;
 import com.slepeweb.cms.service.FieldForTypeService;
 import com.slepeweb.cms.service.FieldService;
+import com.slepeweb.cms.service.HostService;
 import com.slepeweb.cms.service.ItemService;
 import com.slepeweb.cms.service.ItemUpdateUndoService;
 import com.slepeweb.cms.service.ItemWorkerService;
@@ -83,6 +89,7 @@ import com.slepeweb.cms.service.MediaFileService;
 import com.slepeweb.cms.service.MediaService;
 import com.slepeweb.cms.service.SolrService4Cms;
 import com.slepeweb.cms.service.TagService;
+import com.slepeweb.cms.service.XPasskeyService;
 import com.slepeweb.commerce.bean.Product;
 import com.slepeweb.common.solr.bean.SolrConfig;
 import com.slepeweb.common.util.DateUtil;
@@ -95,7 +102,8 @@ import jakarta.servlet.http.HttpServletResponse;
 @Controller
 @RequestMapping("/rest")
 public class RestController extends BaseController {
-	private static Logger LOG = Logger.getLogger(SessionController.class);
+	private static Logger LOG = Logger.getLogger(RestController.class);
+	private static Pattern ID_PATTERN = Pattern.compile("^\\$_(\\d+)$");
 	
 	@Autowired private ItemService itemService;
 	@Autowired private LinkService linkService;
@@ -110,6 +118,8 @@ public class RestController extends BaseController {
 	@Autowired private ItemUpdateUndoService itemUpdateUndoService;
 	@Autowired private MediaService mediaService;
 	@Autowired private MediaFileService mediaFileService;
+	@Autowired private HostService hostService;
+	@Autowired private XPasskeyService xPasskeyService;
 	
 	/* 
 	 * This mapping is used by the main left-hand navigation.
@@ -472,6 +482,7 @@ public class RestController extends BaseController {
 		
 		// Loop through fields for this item type
 		for (FieldForType fft : i.getType().getFieldsForType()) {
+			
 			// Only interested in multilingual fields for additional languages IFF site is multilingual
 			if (i.getSite().isMultilingual() && 
 					! (language.equals(i.getSite().getLanguage()) || fft.getField().isMultilingual())) {
@@ -488,6 +499,13 @@ public class RestController extends BaseController {
 			
 			// Form input value, as a string.
 			stringValue = request.getParameter(variable);
+			
+			if (
+					(stringValue == null && fv == null) || 
+					(stringValue != null && fv != null && stringValue.equals(fv.getStringValue()))) {
+				
+				continue;
+			}
 			
 			// If field type is date/datetime, then stringvalue is calculated 
 			// from 2 separate form input fields:
@@ -527,62 +545,60 @@ public class RestController extends BaseController {
 				stringValue = dateValueStr + (timeValueStr == null ? "" : " " + timeValueStr);
 			}
 			
-			if (stringValue != null) {			
-				if (fv == null) {
-					fv = CmsBeanFactory.makeFieldValue().
-							setField(fft.getField()).
-							setItemId(i.getId()).
-							setValue(fft.getField().getDefaultValueObject()).
-							setLanguage(language);
-				}
-				
-				if (ft == FieldType.integer && StringUtils.isNotBlank(stringValue)) {
-					fv.setValue(Integer.parseInt(stringValue));
-				}
-				else if (ft == FieldType.date || ft == FieldType.datetime) {
-					if (ft == FieldType.date) {
-						sdf = DateUtil.DATE_PATTERN_B;
-					}
-					else {
-						sdf = DateUtil.DATE_AND_TIME_PATTERN;
-					}
-					
-					try {
-						cal = Calendar.getInstance();
-						cal.setTime(sdf.parse(stringValue));
-						cal.set(Calendar.MILLISECOND, 0);
-						cal.set(Calendar.SECOND, 1);
-						
-						if (ft == FieldType.date) {
-							cal.set(Calendar.MINUTE, 0);
-							cal.set(Calendar.HOUR, 0);
-						}
-						
-						stamp = new Timestamp(cal.getTimeInMillis());
-						fv.setDateValue(stamp);
-						fv.setStringValue(stringValue);
-					}
-					catch (ParseException e) {
-						errors.add(String.format("Date not parseable [%s]", stringValue));
-						continue;
-					}
+			if (fv == null) {
+				fv = CmsBeanFactory.makeFieldValue().
+						setField(fft.getField()).
+						setItemId(i.getId()).
+						setValue(fft.getField().getDefaultValueObject()).
+						setLanguage(language);
+			}
+			
+			if (ft == FieldType.integer && StringUtils.isNotBlank(stringValue)) {
+				fv.setValue(Integer.parseInt(stringValue));
+			}
+			else if (ft == FieldType.date || ft == FieldType.datetime) {
+				if (ft == FieldType.date) {
+					sdf = DateUtil.DATE_PATTERN_B;
 				}
 				else {
-					fv.setValue(stringValue);
+					sdf = DateUtil.DATE_AND_TIME_PATTERN;
 				}
 				
-				// Does this field value require validation?
-				ICmsHook hook = this.cmsHooker.getHook(i.getSite().getShortname());
-				if (! validateFieldValue(fv, hook.getFieldGuidance(fv.getField().getVariable()), errors)) {
+				try {
+					cal = Calendar.getInstance();
+					cal.setTime(sdf.parse(stringValue));
+					cal.set(Calendar.MILLISECOND, 0);
+					cal.set(Calendar.SECOND, 1);
+					
+					if (ft == FieldType.date) {
+						cal.set(Calendar.MINUTE, 0);
+						cal.set(Calendar.HOUR, 0);
+					}
+					
+					stamp = new Timestamp(cal.getTimeInMillis());
+					fv.setDateValue(stamp);
+					fv.setStringValue(stringValue);
+				}
+				catch (ParseException e) {
+					errors.add(String.format("Date not parseable [%s]", stringValue));
 					continue;
 				}
-				
-				/* 
-				 * Save this FieldValue for saving later, as long as there are no subsequent 
-				 * errors relating to other fields on this item.
-				 */
-				fvList2Save.add(fv);
 			}
+			else {
+				fv.setValue(stringValue);
+			}
+			
+			// Does this field value require validation?
+			ICmsHook hook = this.cmsHooker.getHook(i.getSite().getShortname());
+			if (! validateFieldValue(fv, hook.getFieldGuidance(fv.getField().getVariable()), errors)) {
+				continue;
+			}
+			
+			/* 
+			 * Save this FieldValue for saving later, as long as there are no subsequent 
+			 * errors relating to other fields on this item.
+			 */
+			fvList2Save.add(fv);
 		}
 		
 		
@@ -613,8 +629,11 @@ public class RestController extends BaseController {
 				i.resetDateUpdated();	
 				i = i.save();
 				
-				// Now save the item's field values
-				i.saveFieldValues();
+				/*
+				 *  The i.save() return value will have nullified the item's field values. These need to be re-populated
+				 *  so that the new field values are recorded in ItemUpdateHistory.
+				 */
+				i.getFieldValues();
 				
 				resp.setData(pushItemUpdateRecord(request, before, i, Action.field));
 				resp.addMessage(String.format("%d fields updated", c));
@@ -1081,7 +1100,6 @@ public class RestController extends BaseController {
 		Item child;
 		List<Link> links = new ArrayList<Link>();
 		Link l;
-		Item i;
 		int count = 0;
 		
 		// Need to return extra information if parent is a Shortcut, and its target has been completed/broken
@@ -1112,8 +1130,7 @@ public class RestController extends BaseController {
 			}
 			
 			child = getEditableVersion(lp.getChildId(), req);
-			i = CmsBeanFactory.makeItem(null).setId(child.getId());			
-			l.setChild(i);			
+			l.setChild(child);			
 			links.add(l);
 			
 			if (parent.isShortcut() && lp.getType().equals(LinkType.shortcut)) {
@@ -1233,7 +1250,7 @@ public class RestController extends BaseController {
 	//@ResponseBody
 	public void javascript(HttpServletRequest req, HttpServletResponse res, ModelMap model) {	
 		
-		LOG.info("assembling js files");
+		LOG.debug("assembling js files");
 		
 		StringBuilder sb = new StringBuilder();
 		File folder = new File(req.getServletContext().getRealPath("/WEB-INF/js"));
@@ -1287,21 +1304,55 @@ public class RestController extends BaseController {
 
 	@RequestMapping("/search")
 	public String search(ModelMap model, 
-			@RequestParam(value="key", required=true) Long origId,
+			@RequestParam(value="key", required=true) Long baseId,
 			@RequestParam(value="searchtext", required=true) String searchtext,
 			HttpServletRequest req) {	
 		
-		Item i = this.getEditableVersion(origId, req);
+		// This is the item corresponding to the page that initiated the search
+		Item baseItem = this.itemService.getEditableVersion(baseId);
 		
-		if (i != null) {
+		Matcher m = ID_PATTERN.matcher(searchtext);
+		
+		if (m.matches()) {
+			Long searchId = Long.valueOf(m.group(1));
+			Item i = this.itemService.getEditableVersion(searchId);
+			
+			if (i == null) {
+				packSearchResponseB(true, 1, String.format("Unable to find item with origId '%d'", searchId), null, model);
+			}
+			else {
+				SolrDocument4Cms doc = new SolrDocument4Cms(i);
+				
+				if (! i.getSite().getId().equals(baseItem.getSite().getId())) {
+					// 'Search' found an item belonging to a different site
+					packSearchResponseB(false, 2, String.format("NOTE: Item with id '%d' belongs to a different site", searchId), doc, model);
+				}
+				else {
+					packSearchResponseB(false, 3, String.format("Found the requested item with id '%d':", searchId), doc, model);
+				}
+			}
+			
+			return "searchresultsB";
+		}
+		else {
 			SolrParams4Cms params = new SolrParams4Cms(new SolrConfig().setPageSize(20)).
-					setSearchText(searchtext).
-					setSiteId(i.getSite().getId()).setLanguage(i.getLanguage());
+					setSearchText(searchtext.trim()).
+					setSiteId(baseItem.getSite().getId()).
+					setLanguage(baseItem.getLanguage()).
+					setUser(baseItem.getUser());
 			
 			model.addAttribute("_response", this.solrService4Cms.query(params));
+			return "searchresults";
 		}
-		
-		return "searchresults";		
+	}
+	
+	private void packSearchResponseB(Boolean error, Integer code, String message, Object payload, ModelMap model) {
+		Object[] arr = new Object[4];
+		arr[0] = error;
+		arr[1] = code;
+		arr[2] = message;
+		arr[3] = payload;
+		model.addAttribute("_response", arr);
 	}
 	
 	@RequestMapping(value="/item/{origId}/flag", method=RequestMethod.GET, produces="application/json")
@@ -1573,6 +1624,62 @@ public class RestController extends BaseController {
 		}
 		
 		return ! reverse;
+	}
+	
+	/*
+	 * This controller provides functionality to open the content editor for an item on a different site,
+	 * from a page rendered by cms-e.
+	 * 
+	 * See also com.slepeweb.site.control.RestController.issueXPasskey, which provides functionality to
+	 * open the content editor from a page delivered by cms-d.
+	 */
+	@RequestMapping(value="/xpasskey/{targetId}", method=RequestMethod.GET, produces="application/json")
+	@ResponseBody
+	public RestResponse issueXPasskey(HttpServletRequest req, @PathVariable long targetId) {
+		
+		RestResponse resp = new RestResponse();
+		
+		User u = getUser(req);
+		Item i = this.itemService.getItemByOriginalId(targetId).setUser(u);
+		Host editorialHost = this.hostService.getHost(i.getSite().getId(), HostType.editorial);
+
+		String passkey = this.xPasskeyService.issueKey(u);
+		resp.setError(passkey == null);
+		resp.setData(new Object[] {editorialHost.getNameAndPort(), passkey});
+		return resp;
+	}
+	
+	@RequestMapping(value="/flaggedItems/tag", method=RequestMethod.POST, produces="application/json")
+	@ResponseBody
+	public RestResponse tagFlagged(HttpServletRequest req) throws ResourceException {
+		
+		RestResponse resp = new RestResponse();
+		Map<Long, ItemGist> flaggedItems = getFlaggedItems(req);
+		Iterator<Long> iter = flaggedItems.keySet().iterator();
+		String tagValue = req.getParameter("tagvalue");
+		String mode = req.getParameter("mode");
+		
+		if (StringUtils.isBlank(tagValue)) {
+			return resp.setError(true).addMessage("No tag value provided");
+		}
+		
+		Long origId;
+		Item i;
+		int count = 0;
+		
+		while (iter.hasNext()) {
+			origId = iter.next();
+			i = getEditableVersion(origId, req);
+			
+			if (i == null) {
+				continue;
+			}
+			
+			this.itemWorkerService.tagItemPlusInlines(i, tagValue, mode);
+			count ++;
+		}
+		
+		return resp.setError(count == 0).addMessage(String.format("%d pages tagged", count));
 	}
 	
 }

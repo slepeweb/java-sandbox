@@ -1,4 +1,5 @@
 @import "cms-fancytree.css";
+@import "misc.css";
 
 @media screen and (max-width:400px) {
   @-ms-viewport{
@@ -120,6 +121,14 @@ div.hf {
 
 h1.main-heading {
 	margin-bottom: 6px;
+}
+
+h1.main-heading.geo {
+	color: #0000ba;
+}
+
+h1.main-heading.pho {
+	color: green;
 }
 
 p.main-heading {
@@ -734,6 +743,10 @@ div#session-expiry-warning.hidden {
 	display: none;
 }
 
+#searchresults p.error-message {
+	color: red;
+}
+
 #login, #user-form {
 	font-size: 1.1em;
 }
@@ -756,7 +769,7 @@ div#user-menu {
     background-color: pink;
     z-index: 1;
     padding: 0.25em;
-		border: 2px solid red;
+	border: 2px solid red;
 }
 
 div#user-menu.hidden {

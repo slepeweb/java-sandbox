@@ -1,6 +1,5 @@
 package com.slepeweb.money.component;
 
-import java.awt.geom.Rectangle2D;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -9,9 +8,6 @@ import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
-import org.jfree.chart.ChartFactory;
-import org.jfree.chart.JFreeChart;
-import org.jfree.chart.plot.PlotOrientation;
 import org.jfree.data.category.DefaultCategoryDataset;
 import org.jfree.graphics2d.svg.SVGGraphics2D;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,6 +25,7 @@ import com.slepeweb.money.bean.SavedSearch;
 import com.slepeweb.money.bean.SavedSearchOption;
 import com.slepeweb.money.bean.solr.SolrParams;
 import com.slepeweb.money.bean.solr.SolrResponse;
+import com.slepeweb.money.service.NoteService;
 import com.slepeweb.money.service.SavedSearchService;
 import com.slepeweb.money.service.SolrService4Money;
 
@@ -49,6 +46,8 @@ public class ChartFormSupport {
 	@Autowired private SearchFormSupport searchFormSupport;
 	@Autowired private SolrService4Money solrService4Money;
 	@Autowired private SavedSearchService savedSearchService;
+	@Autowired private NoteService noteService;
+	@Autowired private ChartPlottingComponent chartPlottingComponent;
 
 	private List<Integer> yearRange;
 	
@@ -106,15 +105,16 @@ public class ChartFormSupport {
 				queryThenAggregateData(params, ss.getName(), year, supp);
 			}
 		}
-	 
-		JFreeChart chart = ChartFactory.createBarChart(
-		         ch.getName(), "Years", "Amounts (£)",
-		         ds,
-		         PlotOrientation.VERTICAL, true, true, false);
 		
-		SVGGraphics2D svg2d = new SVGGraphics2D(1000, 600);
-	    chart.draw(svg2d,new Rectangle2D.Double(0, 0, 1000, 600));
-	    model.addAttribute("_chartSVG", svg2d.getSVGElement());
+		/*
+		 *  Is the data mostly expenses, or incomes? If expenses, negate the values
+		 *  before adding to the dataset
+		 */
+		addValuesToDataset(supp);
+	 		
+		SVGGraphics2D svg2d = this.chartPlottingComponent.plotChartAsBarchart(ch.getName(), ds);
+	    model.addAttribute("_chartSVG", svg2d.getSVGElement());	    
+	    model.addAttribute("_notes", this.noteService.getNotes(ch.getId(), ch.getFromYear(), ch.getToYear()));
 		
 		return RESULTS_VIEW; 
 	}
@@ -138,7 +138,6 @@ public class ChartFormSupport {
 			amount += ft.getAmount();
 		}
 		
-		supp.ds.addValue(Util.toPounds(amount), label, Integer.valueOf(year));
 		chartData.getData().put(year, amount);
 	}
 
@@ -160,7 +159,7 @@ public class ChartFormSupport {
 		
 		int thisYear = Util.today().getYear();
 		this.yearRange = new ArrayList<Integer>();
-		for (int i = 1995; i <= thisYear; i++) {
+		for (int i = 1991; i <= thisYear; i++) {
 			this.yearRange.add(i);
 		}
 		
@@ -183,5 +182,25 @@ public class ChartFormSupport {
 		return sb.toString();
 	}
 	
-
+	private void addValuesToDataset(ChartDataSupport supp) {
+		
+		boolean isMainlyExpenses = true;
+		
+		for (ChartData cd : supp.chartDataByLabel.values()) {
+			isMainlyExpenses = isMainlyExpenses && cd.isExpense();
+		}
+		
+		int factor = isMainlyExpenses ? -1 : 1;
+		ChartData cd;
+		Long amount;
+		
+		for (String label : supp.labels) {
+			cd = supp.chartDataByLabel.get(label);
+			
+			for (int year : cd.getData().keySet()) {
+				amount = cd.getData().get(year) * factor;
+				supp.ds.addValue(Util.toPounds(amount), label, Integer.valueOf(year));
+			}
+		}
+	}
 }

@@ -15,6 +15,7 @@ import org.apache.log4j.Logger;
 import com.slepeweb.cms.constant.FieldName;
 import com.slepeweb.cms.except.ResourceException;
 import com.slepeweb.cms.utils.CmsUtil;
+import com.slepeweb.common.util.StringUtil;
 
 public class Item extends CmsBean {
 	private static final long serialVersionUID = 1L;
@@ -75,27 +76,22 @@ public class Item extends CmsBean {
 	}
 	
 	public void assimilate(Object obj) {
-		if (obj instanceof Item) {
-			Item i = (Item) obj;
-			setName(i.getName());
-			setSimpleName(i.getSimpleName());
-			setPath(i.getPath());
-			setDateCreated(i.getDateCreated());
-			setDateUpdated(i.getDateUpdated());
-			setDeleted(i.isDeleted());
-			setSite(i.getSite());
-			setType(i.getType());
-			setTemplate(i.getTemplate());
-			setEditable(i.isEditable());
-			setPublished(i.isPublished());
-			setSearchable(i.isSearchable());
-			setVersion(i.getVersion());
-			setLanguage(i.getLanguage());
-			setOwnerId(i.getOwnerId());
-			
-			// Must assimilate fields and links too? What about tags?
-			// NO - fields and links are loaded when needed.
-		}
+		Item i = (Item) obj;
+		setName(i.getName());
+		setSimpleName(i.getSimpleName());
+		setPath(i.getPath());
+		setDateCreated(i.getDateCreated());
+		setDateUpdated(i.getDateUpdated());
+		setDeleted(i.isDeleted());
+		setSite(i.getSite());
+		setType(i.getType());
+		setTemplate(i.getTemplate());
+		setEditable(i.isEditable());
+		setPublished(i.isPublished());
+		setSearchable(i.isSearchable());
+		setVersion(i.getVersion());
+		setLanguage(i.getLanguage());
+		setOwnerId(i.getOwnerId());
 	}
 	
 	public boolean isDefined4Insert() {
@@ -551,18 +547,19 @@ public class Item extends CmsBean {
 			setRequestPack(this.parentLinks);
 		}
 		
-		if (! includeBinding) {
-			List<Link> links = new ArrayList<Link>(this.parentLinks.size());
-			for (Link l : this.parentLinks) {
-				if (! l.getType().equals(LinkType.binding) && ! l.getType().equals(LinkType.component)) {
-					links.add(l);
-				}
-			}
-			
-			return links;
+		if (includeBinding) {
+			return this.parentLinks;
 		}
 		
-		return this.parentLinks;
+		// Filter out binding and component links
+		List<Link> links = new ArrayList<Link>(this.parentLinks.size());
+		for (Link l : this.parentLinks) {
+			if (! l.getType().equals(LinkType.binding) && ! l.getType().equals(LinkType.component)) {
+				links.add(l);
+			}
+		}
+		
+		return links;
 	}
 	
 	public Link getOrthogonalParentLink() {
@@ -588,6 +585,10 @@ public class Item extends CmsBean {
 	
 	public Media getThumbnail() {
 		return filterMedia(true);
+	}
+	
+	protected void setParentLinks(List<Link> links) {
+		this.parentLinks = links;
 	}
 	
 	protected Media filterMedia(boolean thumbnailRequired) {
@@ -843,16 +844,9 @@ public class Item extends CmsBean {
 	}
 
 	public String getTagsAsString() {
-		StringBuilder sb = new StringBuilder();
-		for (Tag t : getTags()) {
-			if (sb.length() > 0) {
-				sb.append(", ");
-			}
-			sb.append(t.getValue());
-		}
-		return sb.toString();
+		return StringUtil.list2String(getTagValues(), ", ");
 	}
-
+	
 	public Item setParent(Item parent) {
 		this.parent = parent;
 		return this;

@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.jdbc.core.RowMapper;
 
+import com.slepeweb.money.Note;
 import com.slepeweb.money.bean.Account;
 import com.slepeweb.money.bean.Category;
 import com.slepeweb.money.bean.Chart;
@@ -22,6 +23,7 @@ import com.slepeweb.money.bean.SplitTransaction;
 import com.slepeweb.money.bean.Transaction;
 import com.slepeweb.money.bean.Transfer;
 import com.slepeweb.money.bean.User;
+import com.slepeweb.money.bean.YearlyAssetStatus;
 
 public class RowMapperUtil {
 
@@ -280,6 +282,26 @@ public class RowMapperUtil {
 					setPassword(rs.getString("password")).
 					setEnabled(rs.getBoolean("enabled")).
 					setRoles(rs.getString("roles"));
+		}
+	}
+
+	public static final class NoteMapper implements RowMapper<Note> {
+		public Note mapRow(ResultSet rs, int rowNum) throws SQLException {
+			return new Note().
+					setId(rs.getLong("id")).
+					setYear(rs.getInt("year")).
+					setWhen(rs.getString("when")).
+					setDetail(rs.getString("detail"));
+		}
+	}
+
+	public static final class YearlyAssetStatusMapper implements RowMapper<YearlyAssetStatus> {
+		public YearlyAssetStatus mapRow(ResultSet rs, int rowNum) throws SQLException {
+			return new YearlyAssetStatus().
+					setYear(rs.getInt("year")).
+					setIncome(rs.getInt("income")).
+					setExpense(rs.getInt("expense")).
+					setBalance(rs.getInt("balance"));
 		}
 	}
 }

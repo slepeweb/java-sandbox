@@ -20,6 +20,6 @@ public interface AccountService {
 	Account save(Account f) throws MissingDataException, DuplicateItemException, DataInconsistencyException;
 	Account update(Account existing, Account with);
 	void updateReconciled(Account a);
-	void saveBalance(Account a);
+	void adjustBalance(long amount, long accountId);
 	int delete(long id);
 }
