@@ -31,7 +31,7 @@ public class QandAServiceImpl implements QandAService {
 	}
 	
 	public QandAList getQandAList(User u) throws Exception {
-		if (StringUtils.isNotBlank(u.getQandA())) {
+		if (u != null && StringUtils.isNotBlank(u.getQandA())) {
 			String json = this.cryptoService.decrypt(u.getQandA());
 			return JsonUtil.fromJson(new TypeReference<QandAList>() {}, json);
 		}

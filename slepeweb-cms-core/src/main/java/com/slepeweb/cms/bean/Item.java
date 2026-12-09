@@ -190,19 +190,19 @@ public class Item extends CmsBean {
 	}
 	
 	public Item save() throws ResourceException {
-		return getItemService().save(this);
+		return getCmsService().getItemService().save(this);
 	}
 	
 	public void saveFieldValues() throws ResourceException {
-		getItemWorkerService().saveFieldValues(this);
+		getCmsService().getItemWorkerService().saveFieldValues(this);
 	}
 	
 	public void saveLinks() throws ResourceException {
-		 getItemWorkerService().saveLinks(this);
+		 getCmsService().getItemWorkerService().saveLinks(this);
 	}
 	
 	public void delete() {
-		getItemService().deleteAllVersions(getOrigId());
+		getCmsService().getItemService().deleteAllVersions(getOrigId());
 	}
 	
 	public Item setFieldValue(String variable, Object value) {
@@ -514,7 +514,7 @@ public class Item extends CmsBean {
 	
 	public List<Link> getLinks(boolean filterInaccessibles) {
 		if (this.links == null) {
-			this.links = getLinkService().getLinks(getId());
+			this.links = getCmsService().getLinkService().getLinks(getId());
 			
 			/*
 			 * In CMSe and CMSd, you need read access to be able to see an item.
@@ -541,7 +541,7 @@ public class Item extends CmsBean {
 	
 	public List<Link> getParentLinks(boolean includeBinding) {
 		if (this.parentLinks == null) {
-			this.parentLinks = getLinkService().getParentLinks(getId());
+			this.parentLinks = getCmsService().getLinkService().getParentLinks(getId());
 			
 			// Set the language on each linked item
 			setRequestPack(this.parentLinks);
@@ -829,7 +829,7 @@ public class Item extends CmsBean {
 
 	public List<Tag> getTags() {
 		if (this.tags == null) {
-			this.tags = getTagService().getTags4Item(getId());
+			this.tags = getCmsService().getTagService().getTags4Item(getId());
 		}
 		return this.tags;
 	}

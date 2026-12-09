@@ -41,11 +41,11 @@ public class Link extends CmsBean {
 	}
 	
 	public Link save() throws ResourceException {
-		return getLinkService().save(this);
+		return getCmsService().getLinkService().save(this);
 	}
 
 	public void delete() {
-		getLinkService().deleteLink(getParentId(), getChild().getId());
+		getCmsService().getLinkService().deleteLink(getParentId(), getChild().getId());
 	}
 	
 	public Item getChild() {

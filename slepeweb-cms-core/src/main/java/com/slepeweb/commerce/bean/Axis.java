@@ -28,12 +28,12 @@ public class Axis extends CmsBean {
 	
 	@Override
 	public Axis save() throws ResourceException {
-		return getAxisService().save(this);
+		return getCmsService().getAxisService().save(this);
 	}
 
 	@Override
 	public void delete() {
-		getAxisService().delete(this);
+		getCmsService().getAxisService().delete(this);
 	}
 
 	@Override

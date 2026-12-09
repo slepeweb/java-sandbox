@@ -39,11 +39,11 @@ public class Host extends CmsBean {
 	}
 	
 	public Host save() {
-		return getHostService().save(this);
+		return getCmsService().getHostService().save(this);
 	}
 	
 	public void delete() {
-		getHostService().deleteHost(this);
+		getCmsService().getHostService().deleteHost(this);
 	}
 	
 	public String getName() {

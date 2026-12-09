@@ -10,9 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 
-import com.slepeweb.cms.bean.Host;
 import com.slepeweb.cms.bean.QandAList;
-import com.slepeweb.cms.bean.Site;
 import com.slepeweb.cms.bean.SiteConfigCache;
 import com.slepeweb.cms.bean.User;
 import com.slepeweb.cms.constant.AttrName;
@@ -175,18 +173,6 @@ public class UserController extends BaseController {
 		return u;
 	}
 	
-	private Long getSiteId(HttpServletRequest req) {
-		Host h = this.cmsService.getHostService().getHost(req.getServerName(), req.getServerPort());
-		Site s = null;
-		
-		if (h != null) {
-			s = h.getSite();
-			return s.getId();
-		}
-		
-		return null;
-	}
-
 	@RequestMapping(value="/password/reset")
 	public String passwordReset(
 			HttpServletRequest req,

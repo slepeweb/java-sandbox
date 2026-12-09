@@ -1247,7 +1247,6 @@ public class RestController extends BaseController {
 	}
 
 	@RequestMapping(value="/js", method=RequestMethod.GET, produces="text/javascript")
-	//@ResponseBody
 	public void javascript(HttpServletRequest req, HttpServletResponse res, ModelMap model) {	
 		
 		LOG.debug("assembling js files");

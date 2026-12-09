@@ -92,7 +92,7 @@ public class Template extends CmsBean {
 
 	public ItemType getItemType() {
 		if (this.itemType == null) {
-			this.itemType = getItemTypeService().getItemType(getItemTypeId());
+			this.itemType = getCmsService().getItemTypeService().getItemType(getItemTypeId());
 		}
 		return this.itemType;
 	}

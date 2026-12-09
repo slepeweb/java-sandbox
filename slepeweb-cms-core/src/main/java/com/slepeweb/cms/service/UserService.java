@@ -16,7 +16,10 @@ public interface UserService {
 	List<User> getAll();
 	User save(User u);
 	User save(User u, Site s, boolean doRoles);
-	void saveRoles(User u, Site s);
+	void saveRoles(User u, Long siteId);
 	List<String> getRoles(Long userId, Long siteId);
 	User partialUpdate(User u);
+	User updateCore(User u);
+	User updateProtected(User u);
+	User updatePassword(User u);
 }

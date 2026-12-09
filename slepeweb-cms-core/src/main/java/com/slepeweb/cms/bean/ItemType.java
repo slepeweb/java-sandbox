@@ -72,7 +72,7 @@ public class ItemType extends CmsBean {
 	
 	public List<FieldForType> getFieldsForType(boolean omitLayouts) {
 		if (this.fieldsForType == null) {
-			this.fieldsForType = getFieldForTypeService().getFieldsForType(getId());
+			this.fieldsForType = getCmsService().getFieldForTypeService().getFieldsForType(getId());
 			
 			if (omitLayouts) {
 				Iterator<FieldForType> iter = this.fieldsForType.iterator();
@@ -94,11 +94,11 @@ public class ItemType extends CmsBean {
 	}
 	
 	public ItemType save() {
-		return getItemTypeService().save(this);
+		return getCmsService().getItemTypeService().save(this);
 	}
 	
 	public void delete() {
-		getItemTypeService().deleteItemType(this);
+		getCmsService().getItemTypeService().deleteItemType(this);
 	}
 	
 	public Long getId() {

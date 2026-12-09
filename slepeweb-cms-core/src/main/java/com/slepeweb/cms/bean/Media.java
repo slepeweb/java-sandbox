@@ -50,7 +50,7 @@ public class Media extends CmsBean {
 
 	@Override
 	protected CmsBean save() throws ResourceException {
-		return getMediaService().save(this);
+		return getCmsService().getMediaService().save(this);
 	}
 
 	@Override
@@ -89,7 +89,7 @@ public class Media extends CmsBean {
 	public InputStream getDownloadStream() {
 		try {
 			if (StringUtils.isNotBlank(this.folder)) {
-				return getMediaFileService().getInputStream(getFolder(), getRepositoryFileName());
+				return getCmsService().getMediaFileService().getInputStream(getFolder(), getRepositoryFileName());
 			}
 		}
 		catch (Exception e) {

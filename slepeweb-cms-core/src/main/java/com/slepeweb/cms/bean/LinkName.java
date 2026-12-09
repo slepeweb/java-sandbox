@@ -37,11 +37,11 @@ public class LinkName extends CmsBean {
 	}
 	
 	public LinkName save() {
-		return getLinkNameService().save(this);
+		return getCmsService().getLinkNameService().save(this);
 	}
 
 	public void delete() {
-		getLinkNameService().deleteLinkName(this);
+		getCmsService().getLinkNameService().deleteLinkName(this);
 	}
 	
 	public String getName() {

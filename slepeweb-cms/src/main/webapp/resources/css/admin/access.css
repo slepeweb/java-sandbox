@@ -1,0 +1,26 @@
+div#rule-mode-chooser input[type=radio] {
+	margin-right: 0;
+	margin-left: 0;
+}
+
+div#rule-mode-chooser span {
+	margin-right: 1em;
+}
+
+div.wide-row {
+	margin: 2em 0 2em 0;
+}
+
+table#rules-table th, table#rules-table td {
+	border: 1px solid black;
+	padding: 6px;
+}
+
+table#rules-table {
+	border: 1px solid black;
+	border-collapse: collapse;
+}
+
+p.tight-para {
+	margin: 0 0 0.5em 0
+}

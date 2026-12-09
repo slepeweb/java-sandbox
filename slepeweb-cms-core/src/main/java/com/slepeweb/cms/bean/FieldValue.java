@@ -66,11 +66,11 @@ public class FieldValue extends CmsBean {
 	}
 	
 	public FieldValue save() throws ResourceException {
-		return getFieldValueService().save(this);
+		return getCmsService().getFieldValueService().save(this);
 	}
 	
 	public void delete() {
-		getFieldValueService().deleteFieldValue(getField().getId(), getItemId(), getLanguage());
+		getCmsService().getFieldValueService().deleteFieldValue(getField().getId(), getItemId(), getLanguage());
 	}
 	
 	public Field getField() {

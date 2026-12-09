@@ -1,0 +1,69 @@
+.green {
+	color: #016b9b;
+}
+
+p.emphasis {
+	font-size: 1.5em;
+}
+
+div#flasher h2 {
+	color: green;
+}
+
+div#flasher h2.error {
+	color: red;
+}
+
+div.gridded {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	width: 60%;
+}
+
+div.gridded div:nth-child(2) {
+	margin-left: 2em;
+	align-self: center;
+}
+
+div#user-header {
+	margin-bottom: 1.5em;
+}
+
+div.inline-block {
+	display: inline-block;
+	margin-right: 2em;
+}
+
+span.action-icon {
+	margin-right: 2em;
+	cursor: pointer;
+}
+
+div#user-form {
+	margin: 1.5em 0 2.5em 0;
+}
+
+div.invis {
+	display: none;
+}
+
+i.fa-plus, i.fa-pencil, i.fa-trash-can {
+	font-size: 1.5em;
+}
+
+i.fa-trash-can {
+	color: red;
+}
+
+.lolight {
+	opacity: 0.4;
+}
+
+div.inputs input[type=text] {
+	width: 90%;
+}
+
+div.inputs span.mandatory {
+	color: red;
+	font-size: 1.5em;
+}

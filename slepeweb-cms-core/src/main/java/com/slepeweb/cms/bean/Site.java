@@ -49,23 +49,23 @@ public class Site extends CmsBean {
 	}
 	
 	public Site save() throws ResourceException {
-		return getSiteService().save(this);
+		return getCmsService().getSiteService().save(this);
 	}
 	
 	public void delete() {
-		getSiteService().deleteSite(this);
+		getCmsService().getSiteService().deleteSite(this);
 	}
 	
 	public Item getItem(String path) {
-		return getItemService().getItem(getId(), path);
+		return getCmsService().getItemService().getItem(getId(), path);
 	}
 	
 	public Item getContentItem(String relativePath) {
-		return getItemService().getItem(getId(), Item.CONTENT_ROOT_PATH + relativePath);
+		return getCmsService().getItemService().getItem(getId(), Item.CONTENT_ROOT_PATH + relativePath);
 	}
 	
 	public Item getItem(Long id) {
-		return getItemService().getItem(id);
+		return getCmsService().getItemService().getItem(id);
 	}
 	
 	public List<Template> getAvailableTemplates() {

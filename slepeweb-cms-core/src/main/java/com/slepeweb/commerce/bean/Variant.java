@@ -41,12 +41,12 @@ public class Variant extends CmsBean {
 	
 	@Override
 	public Variant save() throws ResourceException {
-		return getVariantService().save(this);
+		return getCmsService().getVariantService().save(this);
 	}
 
 	@Override
 	public void delete() {
-		getVariantService().delete(this);
+		getCmsService().getVariantService().delete(this);
 	}
 
 	@Override
@@ -150,7 +150,7 @@ public class Variant extends CmsBean {
 	
 	public AxisValue getAlphaAxisValue() {
 		if (this.alphaAxisValue == null) {
-			this.alphaAxisValue = getAxisValueService().get(getAlphaAxisValueId());
+			this.alphaAxisValue = getCmsService().getAxisValueService().get(getAlphaAxisValueId());
 		}
 		return this.alphaAxisValue;
 	}
@@ -166,7 +166,7 @@ public class Variant extends CmsBean {
 	
 	public AxisValue getBetaAxisValue() {
 		if (this.betaAxisValue == null) {
-			this.betaAxisValue = getAxisValueService().get(getBetaAxisValueId());
+			this.betaAxisValue = getCmsService().getAxisValueService().get(getBetaAxisValueId());
 		}
 		return this.betaAxisValue;
 	}

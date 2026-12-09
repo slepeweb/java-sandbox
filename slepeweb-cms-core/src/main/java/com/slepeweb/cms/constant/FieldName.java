@@ -1,6 +1,7 @@
 package com.slepeweb.cms.constant;
 
 public class FieldName {
+	public static final String ID = "id";
 	public static final String BLOCK_1 = "block1";
 	public static final String BODYTEXT = "bodytext";
 	public static final String CACHEABLE = "cacheable";
@@ -25,10 +26,13 @@ public class FieldName {
 	public static final String CAPTION = "caption";
 	public static final String ALT_TEXT = "alt";
 	public static final String DATEISH = "dateish";
+	public static final String ALIAS = "alias";
 	public static final String FIRSTNAME = "firstname";
 	public static final String LASTNAME = "lastname";
 	public static final String EMAIL = "email";
 	public static final String PHONE = "phone";
+	public static final String EDITOR = "editor";
+	public static final String ENABLED = "enabled";
 	public static final String MIDDLENAMES = "middlenames";
 	public static final String CSS = "css";
 	public static final String JS = "js";

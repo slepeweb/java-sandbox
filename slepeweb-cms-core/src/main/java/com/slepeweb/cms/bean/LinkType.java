@@ -30,11 +30,11 @@ public class LinkType extends CmsBean {
 	}
 	
 	public LinkType save() {
-		return getLinkTypeService().save(this);
+		return getCmsService().getLinkTypeService().save(this);
 	}
 
 	public void delete() {
-		getLinkTypeService().deleteLinkType(this);
+		getCmsService().getLinkTypeService().deleteLinkType(this);
 	}
 
 	public Long getId() {

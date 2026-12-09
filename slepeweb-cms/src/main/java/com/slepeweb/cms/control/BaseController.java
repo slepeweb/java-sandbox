@@ -17,6 +17,7 @@ import com.slepeweb.cms.bean.Field.FieldType;
 import com.slepeweb.cms.bean.FieldEditorSupport;
 import com.slepeweb.cms.bean.FieldForType;
 import com.slepeweb.cms.bean.FieldValue;
+import com.slepeweb.cms.bean.Host;
 import com.slepeweb.cms.bean.Item;
 import com.slepeweb.cms.bean.ItemGist;
 import com.slepeweb.cms.bean.ItemType;
@@ -291,6 +292,18 @@ public class BaseController {
 		return i;
 	}
 	
+	protected Long getSiteId(HttpServletRequest req) {
+		Host h = this.cmsService.getHostService().getHost(req.getServerName(), req.getServerPort());
+		Site s = null;
+		
+		if (h != null) {
+			s = h.getSite();
+			return s.getId();
+		}
+		
+		return null;
+	}
+
 
 }
 

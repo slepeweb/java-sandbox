@@ -54,11 +54,11 @@ public class Field extends CmsBean {
 	}
 	
 	public Field save() {
-		return getFieldService().save(this);
+		return getCmsService().getFieldService().save(this);
 	}
 	
 	public void delete() {
-		getFieldService().deleteField(this);
+		getCmsService().getFieldService().deleteField(this);
 	}
 	
 	public Long getId() {

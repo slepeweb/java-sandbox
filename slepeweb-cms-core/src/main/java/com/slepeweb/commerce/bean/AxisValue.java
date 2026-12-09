@@ -20,12 +20,12 @@ public class AxisValue extends CmsBean {
 	
 	@Override
 	public AxisValue save() throws ResourceException {
-		return getAxisValueService().save(this);
+		return getCmsService().getAxisValueService().save(this);
 	}
 
 	@Override
 	public void delete() {
-		getAxisValueService().delete(this);
+		getCmsService().getAxisValueService().delete(this);
 	}
 
 	@Override

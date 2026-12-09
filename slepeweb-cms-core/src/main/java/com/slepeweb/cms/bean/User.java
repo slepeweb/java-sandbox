@@ -1,5 +1,6 @@
 package com.slepeweb.cms.bean;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -44,8 +45,7 @@ public class User extends CmsBean {
 			StringUtils.isNotBlank(getAlias()) &&
 			StringUtils.isNotBlank(getFirstName()) &&
 			StringUtils.isNotBlank(getLastName()) &&
-			StringUtils.isNotBlank(getEmail()) &&
-			StringUtils.isNotBlank(getPhone());
+			StringUtils.isNotBlank(getEmail());
 	}
 	
 	@Override
@@ -63,6 +63,14 @@ public class User extends CmsBean {
 	@Override
 	public String toString() {
 		return getEmail();
+	}
+	
+	public boolean isNew() {
+		return getId().equals(0L);
+	}
+	
+	public boolean isGlobalAdmin() {
+		return getId().equals(1L);
 	}
 	
 	public User setId(Long id) {
@@ -105,13 +113,17 @@ public class User extends CmsBean {
 		return this;
 	}
 
-	public boolean isEnabled() {
+	public Boolean isEnabled() {
 		return enabled;
 	}
 
-	public User setEnabled(boolean enabled) {
+	public User setEnabled(Boolean enabled) {
 		this.enabled = enabled;
 		return this;
+	}
+	
+	public Map<Long, List<String>> getRolesMap() {
+		return this.roles;
 	}
 
 	public List<String> getRoles(Long siteId) {
@@ -126,6 +138,19 @@ public class User extends CmsBean {
 		}
 		
 		return r;
+	}
+	
+	public void replaceRoles(Long siteId, String str) {
+		if (this.roles == null) {
+			this.roles = new HashMap<Long, List<String>>();
+		}
+		
+		List<String> list = new ArrayList<String>();
+		this.roles.put(siteId,  list);
+		
+		for (String s : str.split("[\\r\\n]")) {
+			list.add(s);
+		}
 	}
 
 	public boolean hasRole(Long siteId, String role) {
@@ -201,11 +226,11 @@ public class User extends CmsBean {
 		return this;
 	}
 
-	public boolean isEditor() {
+	public Boolean isEditor() {
 		return editor;
 	}
 
-	public User setEditor(boolean editor) {
+	public User setEditor(Boolean editor) {
 		this.editor = editor;
 		return this;
 	}

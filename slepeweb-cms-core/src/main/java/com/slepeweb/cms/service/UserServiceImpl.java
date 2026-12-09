@@ -35,7 +35,7 @@ public class UserServiceImpl extends BaseServiceImpl implements UserService {
 			}
 			
 			if (doRoles) {
-				saveRoles(u, s);
+				saveRoles(u, s.getId());
 			}
 		}
 		else {
@@ -45,21 +45,21 @@ public class UserServiceImpl extends BaseServiceImpl implements UserService {
 		return u;
 	}
 	
-	public void saveRoles(User u, Site s) {
-		deleteUserRoles(u, s);
-		for (String role : u.getRoles(s.getId())) {
-			insertUserRole(u, s, role);
+	public void saveRoles(User u, Long siteId) {
+		deleteUserRoles(u, siteId);
+		for (String role : u.getRoles(siteId)) {
+			insertUserRole(u, siteId, role);
 		}
 	}
 	
-	private void insertUserRole(User u, Site s, String r) {
+	private void insertUserRole(User u, Long siteId, String r) {
 		this.jdbcTemplate.update( "insert into role (userid, siteid, role) values (?,?,?)", 
-				u.getId(), s.getId(), r);	
+				u.getId(), siteId, r);	
 	}
 	
-	private void deleteUserRoles(User u, Site s) {
-		if (this.jdbcTemplate.update("delete from role where userid = ? and siteid = ?", u.getId(), s.getId()) > 0) {
-			LOG.warn(compose("Deleted user roles", u.getId(), s.getId()));
+	private void deleteUserRoles(User u, Long siteId) {
+		if (this.jdbcTemplate.update("delete from role where userid = ? and siteid = ?", u.getId(), siteId) > 0) {
+			LOG.debug(compose("Deleted user roles", u.getId(), siteId));
 		}
 	}
 	
@@ -77,18 +77,40 @@ public class UserServiceImpl extends BaseServiceImpl implements UserService {
 	private void update(User dbRecord, User u) {
 		if (! dbRecord.equals(u)) {
 			dbRecord.assimilate(u);
-			
-			this.jdbcTemplate.update(
-					"update user set alias=?, firstname=?, lastname=?, email=?, phone=?, password=?, editor=?, enabled=?, qanda=?, secret=? where id=?", 
-					dbRecord.getAlias(), dbRecord.getFirstName(), dbRecord.getLastName(), dbRecord.getEmail(), dbRecord.getPhone(),  
-					dbRecord.getPassword(), dbRecord.isEditor(), dbRecord.isEnabled(), dbRecord.getQandA(), dbRecord.getSecret(), dbRecord.getId());
-			
-			LOG.info(compose("Updated user", u));
+			this.updateCore(dbRecord);
 		}
 		else {
 			u.setId(dbRecord.getId());
 			LOG.info(compose("User not modified", u));
 		}
+	}
+
+	public User updateCore(User u) {
+		this.jdbcTemplate.update(
+				"update user set alias=?, firstname=?, lastname=?, email=?, phone=?, qanda=? where id=?", 
+				u.getAlias(), u.getFirstName(), u.getLastName(), u.getEmail(), u.getPhone(),  
+				u.getQandA(), u.getId());
+		
+		LOG.info(compose("Updated user", u));
+		return u;
+	}
+
+	public User updateProtected(User u) {
+		this.jdbcTemplate.update(
+				"update user set editor=?, enabled=? where id=?", 
+				u.isEditor(), u.isEnabled(), u.getId());
+		
+		LOG.info(compose("Updated protected attributes of user", u));
+		return u;
+	}
+
+	public User updatePassword(User u) {
+		this.jdbcTemplate.update(
+				"update user set password=? where id=?", 
+				u.getPassword(),u.getId());
+		
+		LOG.info(compose("Updated user password", u));
+		return u;
 	}
 
 	public User partialUpdate(User u) {

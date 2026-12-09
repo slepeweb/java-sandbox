@@ -1,7 +1,9 @@
-package com.slepeweb.cms.bean;
+package com.slepeweb.cms.bean.json;
 
 import java.sql.Timestamp;
 import java.util.Map;
+
+import com.slepeweb.cms.bean.Item;
 
 public class Item4Json {
 

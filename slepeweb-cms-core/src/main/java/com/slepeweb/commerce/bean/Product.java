@@ -78,13 +78,13 @@ public class Product extends Item {
 	
 	@Override
 	public Product save() throws ResourceException {
-		return getProductService().save(this);
+		return getCmsService().getProductService().save(this);
 	}
 	
 	// This deletes a specific version of an item, and NOT all versions
 	@Override
 	public void delete() {
-		getProductService().deleteAllVersions(getOrigId());
+		getCmsService().getProductService().deleteAllVersions(getOrigId());
 	}
 	
 	public Product copy() {
@@ -93,7 +93,7 @@ public class Product extends Item {
 		String partNum = getPartNum() + "-copy-" + String.valueOf(qualifier);
 		
 		try {
-			return getProductService().copy(this, getName() + "-COPY", "", partNum, qualifier);
+			return getCmsService().getProductService().copy(this, getName() + "-COPY", "", partNum, qualifier);
 		} catch (Exception e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
@@ -297,7 +297,7 @@ public class Product extends Item {
 
 	public Axis getBetaAxis() {
 		if (this.betaAxisId != null) {
-			return getAxisService().get(this.betaAxisId);
+			return getCmsService().getAxisService().get(this.betaAxisId);
 		}
 		return null;
 	}
@@ -313,7 +313,7 @@ public class Product extends Item {
 
 	public Axis getAlphaAxis() {
 		if (this.alphaAxisId != null) {
-			return getAxisService().get(this.alphaAxisId);
+			return getCmsService().getAxisService().get(this.alphaAxisId);
 		}
 		return null;
 	}
@@ -329,22 +329,22 @@ public class Product extends Item {
 	}
 	
 	public boolean isHasVariants() {
-		return getVariantService().count(getOrigId()).longValue() > 0;
+		return getCmsService().getVariantService().count(getOrigId()).longValue() > 0;
 	}
 
 	public List<Variant> getVariants() {
 		if (this.variants == null) {
-			this.variants = getVariantService().getMany(getOrigId(), null, null);
+			this.variants = getCmsService().getVariantService().getMany(getOrigId(), null, null);
 		}
 		return this.variants;
 	}
 	
 	public Variant getVariant(String qualifier) {
-		return getVariantService().get(getOrigId(), qualifier);
+		return getCmsService().getVariantService().get(getOrigId(), qualifier);
 	}
 	
 	public AxisValueSelector getAlphaAxisValues() {
-		return getVariantService().getAlphaAxisSelector(getOrigId(), getAlphaAxisId());
+		return getCmsService().getVariantService().getAlphaAxisSelector(getOrigId(), getAlphaAxisId());
 	}
 
 	public Item getVariantImageFolder() {

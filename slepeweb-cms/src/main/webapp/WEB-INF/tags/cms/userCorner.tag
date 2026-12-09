@@ -14,8 +14,10 @@
 				
 			<div id="user-menu" class="hidden">
 				<ul>
-					<li><a href="/cms_/user/update/form/${_user.id}">&gt; Update account</a></li>
-					<li><a href="/cms_/page/login?logout">&gt; Logout</a></li>
+					<c:set var="slug" value="" />
+					<c:if test="${not _user.globalAdmin}"><c:set var="slug" value="/user/${_user.id}" /></c:if>
+					<li><a href="${applicationContextPath}/admin/$${slug}">&gt; Admin</a></li>
+					<li><a href="${applicationContextPath}/page/login?logout">&gt; Logout</a></li>
 				</ul>
 			</div>
 		</div>

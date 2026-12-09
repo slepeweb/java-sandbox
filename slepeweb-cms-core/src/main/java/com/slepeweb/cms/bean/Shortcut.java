@@ -55,7 +55,7 @@ public class Shortcut extends Item {
 		 * c) We haven't already replaced the shortcut's parent binding
 		 */
 		
-		List<Link> shortcutParentLinks = getLinkService().getParentLinks(this.id4OrthogonalParent);
+		List<Link> shortcutParentLinks = getCmsService().getLinkService().getParentLinks(this.id4OrthogonalParent);
 		if (shortcutParentLinks.size() == 0 ) {
 			LOG.info(String.format("Shortcut [%s] has no binding parent [%d]", this, this.id4OrthogonalParent));
 			return super.getParentLinks(true);

@@ -34,11 +34,11 @@ public class FieldForType extends CmsBean {
 	}
 	
 	public FieldForType save() {
-		return getFieldForTypeService().save(this);
+		return getCmsService().getFieldForTypeService().save(this);
 	}
 	
 	public void delete() {
-		getFieldForTypeService().deleteFieldForType(this);
+		getCmsService().getFieldForTypeService().deleteFieldForType(this);
 	}
 	
 	public Field getField() {
