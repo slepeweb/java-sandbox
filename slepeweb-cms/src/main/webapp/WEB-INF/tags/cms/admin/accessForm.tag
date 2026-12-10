@@ -20,7 +20,7 @@
 
 	<div class="ff">
 		<label>Name:</label>
-		<div class="inputs"><input type="text" name="name" autocomplete="off" value="" /></div>
+		<div class="inputs"><input type="text" name="name" autocomplete="off" value="" /> <span class="mandatory">*</span></div>
 	</div>
 	
 	<p>
@@ -69,7 +69,7 @@
 					
 	<div class="button-set">
 		<button class="action" value="commit">Commit</button>
-		<button class="reset" value="reset">Reset</button>
+		<button class="reset" value="reset">Hide</button>
 	</div>
 
 </div>

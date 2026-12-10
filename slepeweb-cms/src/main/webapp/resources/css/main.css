@@ -369,12 +369,12 @@ div.button-set {
 	grid-template-columns: repeat(2, 1fr);
 }
 
-#item-editor button.action, #user-form button.action {
+#item-editor button.action, #user-form button.action, #access-form button.action {
 	justify-self: left;
 	background-color: #6eac2c;
 }
 
-#item-editor button.reset, #user-form button.reset {
+#item-editor button.reset, #user-form button.reset, #access-form button.reset {
 	justify-self: right;
 	background-color: #d27e00;
 }
@@ -384,7 +384,7 @@ div.action-reset-combo {
 }
 
 						/* >>>>> Buttons */
-							#item-editor button, #login button, #user-form button {
+							#item-editor button, #login button, #user-form button, #access-form button {
 								background-color: #6eac2c;
 								border: 1px solid #acdd4a;
 								border-radius: 6px;

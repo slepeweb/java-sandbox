@@ -1,7 +1,9 @@
 _admin.access.dom = {}
 
 _admin.access.tab = 'div#access-tab'
+_admin.access.dom.siteDependent = 'div#site-dependent'
 _admin.access.dom.accessForm = 'div#access-form'
+_admin.access.dom.emptyAccessForm = 'div#empty-access-form'
 
 _admin.access.dom.siteSelectorWrapper = `${_admin.access.tab} div#site-selector-wrapper`
 _admin.access.dom.siteSelector = `${_admin.access.dom.siteSelectorWrapper} select#site-selector`
@@ -15,7 +17,8 @@ _admin.access.dom.ruleDeleteIcon = `${_admin.access.dom.ruleSelectorWrapper} i#r
 _admin.access.dom.submitRuleFormButton = `${_admin.access.dom.accessForm} button.action`
 _admin.access.dom.cancelForm = `${_admin.access.dom.accessForm} button.reset`
 _admin.access.dom.deleteConfirm = 'div#rule-delete-confirm'
-_admin.access.dom.rulesTable = 'table#rules-table'
+_admin.access.dom.rulesDisplayTable = 'table#rules-display-table'
+_admin.access.dom.rulesDataTable = 'table#rules-data-table'
 
 _admin.access.fmt.status = function(i) {
 	if (i === -1) {
@@ -48,14 +51,14 @@ _admin.access.textInputValue = function(name, value) {
 }
 
 _admin.access.checkboxInputValue = function(name, value) {
-	let input$ = $(`${_admin.access.dom.accessForm} ${_admin.inputId(name)}`);
+	let input$ = $(`${_admin.access.dom.accessForm} ${_admin.inputId(name)}:checked`);
 	if (value !== undefined) {
 		// setter (value must be a boolean value)
 		input$.prop('checked', value)
 	}
 
 	// getter
-	return input$.is(':checked') ? 'true' : 'false'
+	return input$.val()
 }
 
 _admin.access.requestRules = function(andThen, arg) {
@@ -81,7 +84,7 @@ _admin.access.requestRules = function(andThen, arg) {
 		
 		if (! resp.error) {
 			let rules = resp.data
-			for (let i = 0; i < rules.length; i++) {
+			for (let i = 0; i < rules.length - 1; i++) {
 				_admin.appendOption(select$, rules[i].id, rules[i].name)
 			}
 			
@@ -95,15 +98,10 @@ _admin.access.requestRules = function(andThen, arg) {
 }
 
 _admin.access.populateRulesTable = function(rules) {
-	let table$ = $(_admin.access.dom.rulesTable).empty()
-	let str = ''
 	
-	let headings = 	['Enabled', 'Name', 'Tag', 'Item type', 'Template', 'Item path', 'Owner', 
-		'Role', 'Access']
-			
 	let fields = [
 		['enabled', 'checkbox', _admin.fmt.yesno], 
-		['name', 'text'], 
+		['name', 'text', _admin.fmt.notNull], 
 		['tagPattern', 'text', _admin.fmt.notNull],
 		['typePattern', 'text', _admin.fmt.notNull], 
 		['templatePattern', 'text', _admin.fmt.notNull], 
@@ -112,17 +110,14 @@ _admin.access.populateRulesTable = function(rules) {
 		['rolePattern', 'text', _admin.fmt.notNull], 
 		['access', 'radio', _admin.access.fmt.status]]
 
-	let row = '<tr>'
-	for (let i = 0; i < headings.length; i++) {
-		row += `<th>${headings[i]}</th>`
-	}
-	row += '</tr>'
-	str += row	
+	let dataTable = '', displayTable = ''
 	
 	for (let i = 0; i < rules.length; i++) {
-		row = `<tr data-id="${rules[i].id}">`
+		let dataCells = '', summary = ''
 		
 		let field, value, displayValue
+		let enabled = false
+		
 		for (let j = 0; j < fields.length; j++) {
 			field = fields[j]
 			value = rules[i][field[0]]
@@ -131,18 +126,33 @@ _admin.access.populateRulesTable = function(rules) {
 			for (let k = 2; k < field.length; k++) {
 				displayValue = field[k](value)
 			}
-			row += `<td data-name="${field[0]}" data-type="${field[1]}" data-value="${value}">${displayValue}</td>`
+			dataCells += `<td data-name="${field[0]}" data-type="${field[1]}" data-value="${value}">${displayValue}</td>`
+			
+			if (field[0] === 'enabled' && displayValue === 'yes') {enabled = true}
+			
+			if (field[0] !== 'name' && field[0] !== 'enabled' && displayValue) {
+				if (summary) {summary += ', '}
+				summary += `<span class="strong">${field[0]}</span>: ${displayValue}`
+			}
 		}
-		row += '</tr>'
-		str += row
+
+		if (! enabled) {
+			summary += `<span class="strong"> (*Disabled*)</span>`
+		}
+		
+		let dataRow = `<tr data-id="${rules[i].id}">${dataCells}</tr>`
+		let displayRow = `<tr><td><strong>${rules[i].name}</strong></td><td>${summary}</td></tr>`
+		dataTable += dataRow
+		displayTable += displayRow
 	}
 	
-	table$.append(str)
+	$(_admin.access.dom.rulesDisplayTable).empty().append(displayTable)
+	$(_admin.access.dom.rulesDataTable).empty().append(dataTable)
 }
 
 _admin.access.populateRuleForm = function() {
 	let ruleId = $(_admin.access.dom.ruleSelector).val()
-	_admin.reveal($(_admin.access.dom.accessForm), true)
+	_admin.reveal(_admin.access.dom.accessForm, true)
 	
 	// mode is handled separately
 	let mode = $(`${_admin.access.dom.modeFilterRadio}:checked`).val()
@@ -153,7 +163,7 @@ _admin.access.populateRuleForm = function() {
 		}
 	})
 	
-	$(`${_admin.access.dom.rulesTable} tr[data-id=${ruleId}]`).children().each(function() {
+	$(`${_admin.access.dom.rulesDataTable} tr[data-id=${ruleId}]`).children().each(function() {
 		let td$ = $(this)
 		let name = td$.attr('data-name')
 		let value = td$.attr('data-value')
@@ -178,17 +188,52 @@ _admin.access.populateRuleForm = function() {
 	})
 }
 
-_admin.access.hideRulesTable = function(flag) {
-	let form$ = $(_admin.access.dom.ruleForm)
-	if (flag) {
-		form$.addClass('invis')
+_admin.access.saveRule = function() {
+	let data = {
+		siteId: $(_admin.access.dom.siteSelector).val(),
+		ruleId: $(_admin.access.dom.ruleSelector).val(),
+		mode: _admin.access.checkboxInputValue('mode'),
+		enabled: _admin.access.checkboxInputValue('enabled'),
+		name: _admin.access.textInputValue('name'),
+		tagPattern: _admin.access.textInputValue('tagPattern'),
+		typePattern: _admin.access.textInputValue('typePattern'),
+		templatePattern: _admin.access.textInputValue('templatePattern'),
+		itemPathPattern: _admin.access.textInputValue('itemPathPattern'),
+		ownerIdPattern: _admin.access.textInputValue('ownerIdPattern'),
+		rolePattern: _admin.access.textInputValue('rolePattern'),
+		access: _admin.access.checkboxInputValue('access'),
 	}
-	else {
-		form$.removeClass('invis')
+
+	if (data.name.trim().length === 0 ) {
+		_admin.flash({error: true, message: 'Please complete mandatory fields'})
+		return				
 	}
+
+	let params = {data: data, dataType: 'json', mimeType: 'application/json'}
+
+	_admin.ajax('post', '/admin/access/save', params, function(resp) {
+		_admin.access.requestRules(_admin.flash, resp)
+		_admin.reveal(_admin.access.dom.accessForm, false)
+	})
+
 }
 
 _admin.access.deleteRule = function() {
+	let data = {
+		ruleId: $(_admin.access.dom.ruleSelector).val(),
+	}
+
+	if (data.ruleId === '0') {
+		_admin.flash({error: true, message: 'Please identify the rule for deletion'})
+		return
+	}
+
+	let params = {data: data, dataType: 'json', mimeType: 'application/json'}
+
+	_admin.ajax('post', '/admin/access/delete', params, function(resp) {		
+		_admin.reveal(_admin.access.dom.accessForm, false)
+		_admin.access.requestRules(_admin.flash, resp)
+	})
 }
 
 
@@ -204,7 +249,7 @@ $(function(){
 		width: 400,
 		modal: true,
 		buttons: {
-			'Delete user': function() {
+			'Delete rule': function() {
 				_admin.access.deleteRule()
 				$(this).dialog('close');
 			},
@@ -215,6 +260,8 @@ $(function(){
 	});
 	
 	$(_admin.access.dom.siteSelector).change(function() {
+		let div$ = $(_admin.access.dom.siteDependent)		
+		$(this).val() === '0' ? div$.addClass('invis') : div$.removeClass('invis')
 		_admin.access.requestRules()
 	})
 		
@@ -234,11 +281,8 @@ $(function(){
 	})
 	
 	$(_admin.access.dom.ruleAddIcon).click(function() {
-		/*
-		_admin.access.clearUserDetails()
-		_admin.access.hideRulesTable(true)
-		_admin.access.fadeSection([1,2,3]);
-		*/
+		$(_admin.access.dom.ruleSelector).val(0)
+		_admin.access.populateRuleForm()
 	})
 
 	$(_admin.access.dom.ruleUpdateIcon).click(function() {
@@ -246,40 +290,7 @@ $(function(){
 	})
 	
 	$(_admin.access.dom.submitRuleFormButton).click(function() {
-		/*
-		let data = {
-			userId: _admin.access.personalMode ? $(_admin.access.dom.nonAdminUserId).val() : $(_admin.access.dom.userSelector).val(),
-			alias: _admin.access.textInputValue('alias'),
-			firstname: _admin.access.textInputValue('firstname'),
-			lastname: _admin.access.textInputValue('lastname'),
-			email: _admin.access.textInputValue('email'),
-			phone: _admin.access.textInputValue('phone'),
-			password: _admin.access.textInputValue('password'),
-			editor: _admin.access.checkboxInputValue('editor'),
-			enabled: _admin.access.checkboxInputValue('enabled'),
-		}
-		
-		_admin.access.submitQandA(data)
-		
-		if (
-			data.alias.trim().length === 0 ||
-			data.firstname.trim().length === 0 ||
-			data.lastname.trim().length === 0 ||
-			data.email.trim().length === 0) {
-				
-				_admin.flash({error: true, message: 'Please complete mandatory fields'})
-				return				
-		}
-		
-		let params = {data: data, dataType: 'json', mimeType: 'application/json'}
-		
-		_admin.ajax('post', '/admin/user/save', params, function(resp) {
-			_admin.access.requestRules(_admin.flash, resp)
-			_admin.access.hideRulesTable(_admin.access.personalMode)
-		})
-		
-		_admin.access.fadeSection([1,2,3], true)
-		*/
+		_admin.access.saveRule()
 	})
 	
 	
@@ -289,7 +300,7 @@ $(function(){
 	
 		
 	$(_admin.access.dom.cancelForm).click(function() {
-		_admin.reveal($(_admin.access.dom.ruleForm), false)
+		_admin.reveal(_admin.access.dom.accessForm, false)
 	})
 
 

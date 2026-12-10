@@ -38,14 +38,12 @@ public class AccessServiceImpl extends BaseServiceImpl implements AccessService 
 				ar.getTemplatePattern(), ar.getItemPathPattern(), ar.getOwnerIdPattern(), ar.getAccess());	
 		
 		ar.setId(getLastInsertId());			
-		//this.cacheEvictor.evict(ar);
 		LOG.info(compose("Added new rule", ar));		
 		return ar;
 	}
 
 	private void update(AccessRule dbRecord, AccessRule ar) {
 		if (! dbRecord.equals(ar)) {
-			//this.cacheEvictor.evict(dbRecord);
 			dbRecord.assimilate(ar);
 			
 			this.jdbcTemplate.update(

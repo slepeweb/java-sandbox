@@ -149,7 +149,7 @@ public class AdminController extends BaseController {
 	
 	@RequestMapping(value="/user/save", method=RequestMethod.POST, produces="application/json")
 	@ResponseBody
-	public RestResponse updateUser(HttpServletRequest req) throws Exception {
+	public RestResponse saveUser(HttpServletRequest req) throws Exception {
  		
 		Long targetUserId = Long.valueOf(req.getParameter("userId"));
 		User loggedInUser = getUser(req);
@@ -281,9 +281,73 @@ public class AdminController extends BaseController {
 		Long siteId = Long.valueOf(req.getParameter("siteId"));
 		String mode = req.getParameter("mode");
 		List<AccessRule> rules = mode.equals("r") ? this.accessService.getReadable(siteId) : this.accessService.getWriteable(siteId);
+		rules.add(new AccessRule().setId(0L));
 		
 		return resp.addMessage("Roles retrieved").setData(rules);
 	}
 
+	@RequestMapping(value="/access/save", method=RequestMethod.POST, produces="application/json")
+	@ResponseBody
+	public RestResponse saveRule(HttpServletRequest req) throws Exception {
+ 		
+		Long ruleId = Long.valueOf(req.getParameter("ruleId"));
+		User loggedInUser = getUser(req);
+
+		RestResponse resp = checkUserUpsertCredentials(loggedInUser, ruleId);
+		if (resp.isError()) {
+			return resp;
+		}
+		
+		//  This ensures targetUser is not null, and has an id of 0 if new
+		AccessRule rule = this.accessService.get(ruleId);
+		boolean isNew = rule == null;
+		if (isNew) {
+			rule = new AccessRule().setOrdering(999);
+		}
+				
+		// First update names, addresses, etc.
+		rule.setSiteId(Long.valueOf(req.getParameter("siteId")));
+		rule.setMode(req.getParameter("mode"));
+		rule.setName(req.getParameter("name"));
+		rule.setTagPattern(req.getParameter("tagPattern"));
+		rule.setTypePattern(req.getParameter("typePattern"));
+		rule.setTemplatePattern(req.getParameter("templatePattern"));
+		rule.setItemPathPattern(req.getParameter("itemPathPattern"));
+		rule.setOwnerIdPattern(req.getParameter("ownerIdPattern"));
+		rule.setRolePattern(req.getParameter("rolePattern"));
+		rule.setEnabled(req.getParameter("mode").equals("true"));
+		rule.setAccess(Integer.valueOf(req.getParameter("access")));
+		//rule.setOrdering(Integer.valueOf(req.getParameter("ordering")));
+		
+		if (! rule.isDefined4Insert()) {
+			resp.setError(true).addMessage("Rule NOT saved - missing data");
+			return resp;
+		}
+		
+		this.accessService.save(rule);
+		
+		String msgFormat = isNew ? "New rule '%s' created" : "Rule '%s' updated";
+		resp.addMessage(String.format(msgFormat, rule.getName()));
+				
+		return resp; 
+	}
+	
+	@RequestMapping(value="/access/delete", method=RequestMethod.POST, produces="application/json")
+	@ResponseBody
+	public RestResponse deleteRule(HttpServletRequest req) throws Exception {
+		
+		RestResponse resp = new RestResponse();
+		User loggedInUser = getUser(req);
+		
+		if (! loggedInUser.isGlobalAdmin()) {
+			return resp.setError(true).addMessage("No authority to delete access rule");
+		}
+		
+		Long ruleId = Long.valueOf(req.getParameter("ruleId"));
+		this.accessService.delete(ruleId);
+		return resp.addMessage("Rule deleted");
+	}
+	
+	
 
 }

@@ -31,12 +31,12 @@ _admin.clearFlash = function() {
 	$(_admin.dom.flasher).text('')
 }
 
-_admin.reveal = function(ele$, flag) {
+_admin.reveal = function(ele, flag) {
 	if (flag) {
-		ele$.removeClass('invis')
+		$(ele).removeClass('invis')
 	}
 	else {
-		ele$.addClass('invis')
+		$(ele).addClass('invis')
 	}
 }
 
@@ -71,6 +71,3 @@ _admin.fmt.yesno = function(arg, reverse = false) {
 _admin.fmt.notNull = function(arg) {
 	return arg === null ? '' : arg
 }
-
-
-

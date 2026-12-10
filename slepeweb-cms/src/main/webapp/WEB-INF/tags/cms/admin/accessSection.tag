@@ -10,13 +10,15 @@
 
 <admin:siteSelector />
 
-<admin:ruleModeChooser />
-
-<admin:displayRules />
-
-<admin:ruleSelector />
-
-<admin:accessForm />
+<div id="site-dependent" class="invis">
+	<admin:ruleModeChooser />
+	
+	<admin:displayRules />
+	
+	<admin:ruleSelector />
+	
+	<admin:accessForm />
+</div>
 
 <div id="rule-delete-confirm" title="Delete selected rule">
   <p>

@@ -11,14 +11,23 @@ div.wide-row {
 	margin: 2em 0 2em 0;
 }
 
-table#rules-table th, table#rules-table td {
+table#rules-display-table td {
 	border: 1px solid black;
 	padding: 6px;
 }
 
-table#rules-table {
+table#rules-display-table {
 	border: 1px solid black;
 	border-collapse: collapse;
+}
+
+table#rules-display-table tr:last-child {
+	display: none;
+}
+
+table#rules-display-table span.strong {
+	font-weight: bold;
+	color: green;
 }
 
 p.tight-para {

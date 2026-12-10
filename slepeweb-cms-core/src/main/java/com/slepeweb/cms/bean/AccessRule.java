@@ -1,5 +1,7 @@
 package com.slepeweb.cms.bean;
 
+import java.util.Objects;
+
 import org.apache.commons.lang3.StringUtils;
 
 public class AccessRule extends CmsBean {
@@ -58,14 +60,23 @@ public class AccessRule extends CmsBean {
 
 	@Override
 	public boolean isDefined4Insert() {
-		// TODO Auto-generated method stub
-		return false;
+		return StringUtils.isNotBlank(this.name);
 	}
 
 	@Override
 	public void assimilate(Object obj) {
-		// TODO Auto-generated method stub
-
+		AccessRule r = (AccessRule) obj;
+		setMode(r.getMode());
+		setName(r.getName());
+		setTagPattern(r.getTagPattern());
+		setTypePattern(r.getTypePattern());
+		setTemplatePattern(r.getTemplatePattern());
+		setItemPathPattern(r.getItemPathPattern());
+		setOwnerIdPattern(r.getOwnerIdPattern());
+		setRolePattern(r.getRolePattern());
+		setEnabled(r.isEnabled());
+		setAccess(r.getAccess());
+		setOrdering(r.getOrdering());
 	}
 	
 	/*
@@ -204,6 +215,32 @@ public class AccessRule extends CmsBean {
 	public AccessRule setEnabled(boolean enabled) {
 		this.enabled = enabled;
 		return this;
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(Integer.valueOf(access), Boolean.valueOf(enabled), itemPathPattern, mode, name,
+				Integer.valueOf(ordering), ownerIdPattern, rolePattern, siteId, tagPattern, templatePattern,
+				typePattern);
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		AccessRule other = (AccessRule) obj;
+		return access == other.access && enabled == other.enabled
+				&& Objects.equals(itemPathPattern, other.itemPathPattern) && Objects.equals(mode, other.mode)
+				&& Objects.equals(name, other.name) && ordering == other.ordering
+				&& Objects.equals(ownerIdPattern, other.ownerIdPattern)
+				&& Objects.equals(rolePattern, other.rolePattern) && Objects.equals(siteId, other.siteId)
+				&& Objects.equals(tagPattern, other.tagPattern)
+				&& Objects.equals(templatePattern, other.templatePattern)
+				&& Objects.equals(typePattern, other.typePattern);
 	}
 
 }

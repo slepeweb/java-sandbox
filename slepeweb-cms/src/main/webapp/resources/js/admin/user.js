@@ -19,8 +19,8 @@ _admin.user.dom.userDeleteIcon = `${_admin.user.dom.userSelectorWrapper} i#user-
 _admin.user.dom.rolesUpdateIcon = `${_admin.user.dom.rolesList} i#roles-update-icon`
 _admin.user.dom.userForm = 'div#user-form'
 _admin.user.dom.adminOnlySection = 'div#admin-access-only'
-_admin.user.dom.submitUserDetailsButton = 'button.action'
-_admin.user.dom.cancelForm = 'button.reset'
+_admin.user.dom.submitUserDetailsButton = `${_admin.user.dom.userForm} button.action`
+_admin.user.dom.cancelForm = `${_admin.user.dom.userForm} button.reset`
 _admin.user.dom.deleteConfirm = 'div#user-delete-confirm'
 _admin.user.dom.nonAdminUserId = 'div#non-admin input[name=nonAdminUserId]'
 _admin.user.dom.qandaWrapper = 'div#qanda-wrapper'
@@ -154,15 +154,8 @@ _admin.user.populateQandA = function(list) {
 	}
 }
 
-// TODO: Consider using _admin.reveal() 
 _admin.user.displayUserDetails = function(flag) {
-	let form$ = $(_admin.user.dom.userForm)
-	if (flag) {
-		form$.removeClass('invis')
-	}
-	else {
-		form$.addClass('invis')
-	}
+	_admin.reveal(_admin.user.dom.userForm, flag)
 }
 
 _admin.user.fadeSection = function(sections, nofade = false) {
@@ -200,7 +193,7 @@ _admin.user.deleteUser = function() {
 	let params = {data: data, dataType: 'json', mimeType: 'application/json'}
 
 	_admin.ajax('post', '/admin/user/delete', params, function(resp) {		
-		_admin.user.displayUserDetails(false)
+		_admin.reveal(_admin.user.dom.userForm, false)
 		_admin.user.requestUserSectionData(_admin.flash, resp)
 	})
 }
