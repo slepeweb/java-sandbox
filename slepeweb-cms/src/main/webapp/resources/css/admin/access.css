@@ -30,6 +30,25 @@ table#rules-display-table span.strong {
 	color: green;
 }
 
+table#rules-display-table tr.highlight td {
+	background-color: #F6D3D3;
+}
+
+div#rule-selector-wrapper {
+	display: grid;
+	grid-template-columns: 1fr 1fr 1fr;
+	width: 90%;
+}
+
+div#rule-selector-wrapper div:first-child {
+	grid-column: 1;
+}
+
+div#rule-selector-wrapper div:nth-child(2) {
+	grid-column: 2 / span 3;
+}
+
+
 p.tight-para {
 	margin: 0 0 0.5em 0
 }

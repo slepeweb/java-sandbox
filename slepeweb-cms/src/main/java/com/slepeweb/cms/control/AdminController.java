@@ -62,6 +62,7 @@ public class AdminController extends BaseController {
 	@RequestMapping(value="/sites", method=RequestMethod.GET, produces="application/json")
 	@ResponseBody
 	public RestResponse allSites(HttpServletRequest req) throws Exception { 
+		
 		List<Site4Json> sites = new ArrayList<Site4Json>();
 		
 		for (Site s : this.siteService.getAllSites()) {
@@ -96,11 +97,6 @@ public class AdminController extends BaseController {
 		List<User4Json> allUsers = new ArrayList<User4Json>();		
 		for (User u : this.userService.getAll()) {
 			allUsers.add(new User4Json(u));
-		}
-		
-		List<Site4Json> allSites = new ArrayList<Site4Json>();;
-		for (Site s : this.siteService.getAllSites()) {
-			allSites.add(new Site4Json(s));
 		}
 		
 		List<String> allRoles4Site = this.userService.getRoles(targetUserId, siteId);
@@ -244,12 +240,8 @@ public class AdminController extends BaseController {
 	@ResponseBody
 	public RestResponse rolesUpdate(HttpServletRequest req) throws Exception {
 		
-		RestResponse resp = new RestResponse();
-		User loggedInUser = getUser(req);
-		
-		if (! loggedInUser.isGlobalAdmin()) {
-			return resp.setError(true).addMessage("No authority to update user roles");
-		}
+		RestResponse resp = checkAccessCredentials(req, "No authority to update user roles");
+		if (resp.isError()) {return resp;}
 				
 		// First update names, addresses, etc.
 		Long siteId = Long.valueOf(req.getParameter("siteId"));
@@ -266,37 +258,35 @@ public class AdminController extends BaseController {
 		return resp.addMessage("Roles updated");
 	}
 
-	@RequestMapping(value="/access/rules/get", method=RequestMethod.POST, produces="application/json")
+	@RequestMapping(value="/access/rule/get", method=RequestMethod.POST, produces="application/json")
 	@ResponseBody
 	public RestResponse rulesGet(HttpServletRequest req) throws Exception {
 		
-		RestResponse resp = new RestResponse();
-		User loggedInUser = getUser(req);
-		
-		if (! loggedInUser.isGlobalAdmin()) {
-			return resp.setError(true).addMessage("No authority to update access rules");
-		}
+		RestResponse resp = checkAccessCredentials(req, "No authority to retrieve access rules");
+		if (resp.isError()) {return resp;}
 				
 		// First update names, addresses, etc.
 		Long siteId = Long.valueOf(req.getParameter("siteId"));
 		String mode = req.getParameter("mode");
-		List<AccessRule> rules = mode.equals("r") ? this.accessService.getReadable(siteId) : this.accessService.getWriteable(siteId);
+		boolean excludeDisabled = false;
+		
+		List<AccessRule> rules = mode.equals("r") ? 
+				this.accessService.getReadable(siteId, excludeDisabled) : 
+					this.accessService.getWriteable(siteId, excludeDisabled);
+		
 		rules.add(new AccessRule().setId(0L));
 		
 		return resp.addMessage("Roles retrieved").setData(rules);
 	}
 
-	@RequestMapping(value="/access/save", method=RequestMethod.POST, produces="application/json")
+	@RequestMapping(value="/access/rule/save", method=RequestMethod.POST, produces="application/json")
 	@ResponseBody
 	public RestResponse saveRule(HttpServletRequest req) throws Exception {
  		
-		Long ruleId = Long.valueOf(req.getParameter("ruleId"));
-		User loggedInUser = getUser(req);
+		RestResponse resp = checkAccessCredentials(req, "No authority to update access rules");
+		if (resp.isError()) {return resp;}
 
-		RestResponse resp = checkUserUpsertCredentials(loggedInUser, ruleId);
-		if (resp.isError()) {
-			return resp;
-		}
+		Long ruleId = Long.valueOf(req.getParameter("ruleId"));
 		
 		//  This ensures targetUser is not null, and has an id of 0 if new
 		AccessRule rule = this.accessService.get(ruleId);
@@ -332,22 +322,47 @@ public class AdminController extends BaseController {
 		return resp; 
 	}
 	
-	@RequestMapping(value="/access/delete", method=RequestMethod.POST, produces="application/json")
+	@RequestMapping(value="/access/rule/delete", method=RequestMethod.POST, produces="application/json")
 	@ResponseBody
 	public RestResponse deleteRule(HttpServletRequest req) throws Exception {
 		
-		RestResponse resp = new RestResponse();
-		User loggedInUser = getUser(req);
-		
-		if (! loggedInUser.isGlobalAdmin()) {
-			return resp.setError(true).addMessage("No authority to delete access rule");
-		}
+		RestResponse resp = checkAccessCredentials(req, "No authority to delete access rules");
+		if (resp.isError()) {return resp;}
 		
 		Long ruleId = Long.valueOf(req.getParameter("ruleId"));
 		this.accessService.delete(ruleId);
 		return resp.addMessage("Rule deleted");
 	}
 	
+	@RequestMapping(value="/access/rule/reorder", method=RequestMethod.POST, produces="application/json")
+	@ResponseBody
+	public RestResponse reorderRule(HttpServletRequest req) throws Exception {
+		
+		RestResponse resp = checkAccessCredentials(req, "No authority to reorder access rules");
+		if (resp.isError()) {return resp;}
+		
+		String[] ruleIds = req.getParameter("ruleIds").split(",");
+		int order = 0;
+		
+		for (String idStr : ruleIds) {
+			this.accessService.reorder(Long.valueOf(idStr), order);
+			order ++;
+		}
+		
+		return resp.addMessage("Rules reordered");
+	}
+	
+	private RestResponse checkAccessCredentials(HttpServletRequest req, String failMessage) {
+
+		RestResponse resp = new RestResponse();
+		User loggedInUser = getUser(req);
+		
+		if (! loggedInUser.isGlobalAdmin()) {
+			resp.setError(true).addMessage(failMessage);
+		}
+
+		return resp;
+	}
 	
 
 }

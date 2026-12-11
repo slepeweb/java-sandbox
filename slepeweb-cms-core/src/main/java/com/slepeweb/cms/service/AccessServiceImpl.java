@@ -76,17 +76,30 @@ public class AccessServiceImpl extends BaseServiceImpl implements AccessService 
 				new RowMapperUtil.AccessMapper(), id));
 	}
 	
-	private List<AccessRule> getList(Long siteId, String mode) {
-		return this.jdbcTemplate.query(
-				String.format("select * from access where siteid=? and mode=? and enabled=? order by ordering"), 
-				new RowMapperUtil.AccessMapper(), siteId, mode, true);
+	private List<AccessRule> getList(Long siteId, String mode, boolean excludeDisabled) {
+		String sql = String.format("select * from access where siteid=? and mode=? %s order by ordering", excludeDisabled ? "and enabled=1" : "");
+		return this.jdbcTemplate.query(sql, new RowMapperUtil.AccessMapper(), siteId, mode);
 	}
 	
 	public List<AccessRule> getReadable(Long siteId) {
-		return getList(siteId, "r");
+		return getList(siteId, "r", true);
 	}
 	
 	public List<AccessRule> getWriteable(Long siteId) {
-		return getList(siteId, "w");
+		return getList(siteId, "w", true);
+	}
+	
+	public List<AccessRule> getReadable(Long siteId, boolean excludeDisabled) {
+		return getList(siteId, "r", excludeDisabled);
+	}
+	
+	public List<AccessRule> getWriteable(Long siteId, boolean excludeDisabled) {
+		return getList(siteId, "w", excludeDisabled);
+	}
+	
+	public void reorder(Long id, int order) {
+		if (this.jdbcTemplate.update("update access set ordering = ? where id = ?", order, id) > 0) {
+			LOG.warn(compose("Reordered rule", id));
+		}
 	}
 }

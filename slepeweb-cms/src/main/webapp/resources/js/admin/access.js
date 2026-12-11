@@ -19,6 +19,10 @@ _admin.access.dom.cancelForm = `${_admin.access.dom.accessForm} button.reset`
 _admin.access.dom.deleteConfirm = 'div#rule-delete-confirm'
 _admin.access.dom.rulesDisplayTable = 'table#rules-display-table'
 _admin.access.dom.rulesDataTable = 'table#rules-data-table'
+_admin.access.dom.moveRuleUpIcon = 'i#rule-moveup-icon'
+_admin.access.dom.moveRuleDownIcon = 'i#rule-movedown-icon'
+_admin.access.dom.commitRuleOrderingIcon = 'i#rule-movesave-icon'
+
 
 _admin.access.fmt.status = function(i) {
 	if (i === -1) {
@@ -77,7 +81,7 @@ _admin.access.requestRules = function(andThen, arg) {
 	}
 
 	let params = {data: data, dataType: 'json', mimeType: 'application/json'}
-	_admin.ajax('post', '/admin/access/rules/get', params, function(resp) {
+	_admin.ajax('post', '/admin/access/rule/get', params, function(resp) {
 		
 		let select$ = $(_admin.access.dom.ruleSelector).empty()
 		_admin.appendOption(select$, 0, 'Choose ...')
@@ -88,7 +92,7 @@ _admin.access.requestRules = function(andThen, arg) {
 				_admin.appendOption(select$, rules[i].id, rules[i].name)
 			}
 			
-			_admin.access.populateRulesTable(rules)
+			_admin.access.populateRulesTable(rules, siteId)
 			
 			if (andThen) {
 				andThen(arg)
@@ -97,7 +101,7 @@ _admin.access.requestRules = function(andThen, arg) {
 	})
 }
 
-_admin.access.populateRulesTable = function(rules) {
+_admin.access.populateRulesTable = function(rules, selectedId = 0) {
 	
 	let fields = [
 		['enabled', 'checkbox', _admin.fmt.yesno], 
@@ -141,7 +145,7 @@ _admin.access.populateRulesTable = function(rules) {
 		}
 		
 		let dataRow = `<tr data-id="${rules[i].id}">${dataCells}</tr>`
-		let displayRow = `<tr><td><strong>${rules[i].name}</strong></td><td>${summary}</td></tr>`
+		let displayRow = `<tr data-id="${rules[i].id}"><td><strong>${rules[i].name}</strong></td><td>${summary}</td></tr>`
 		dataTable += dataRow
 		displayTable += displayRow
 	}
@@ -152,7 +156,7 @@ _admin.access.populateRulesTable = function(rules) {
 
 _admin.access.populateRuleForm = function() {
 	let ruleId = $(_admin.access.dom.ruleSelector).val()
-	_admin.reveal(_admin.access.dom.accessForm, true)
+	_admin.reveal(_admin.access.dom.accessForm)
 	
 	// mode is handled separately
 	let mode = $(`${_admin.access.dom.modeFilterRadio}:checked`).val()
@@ -211,7 +215,7 @@ _admin.access.saveRule = function() {
 
 	let params = {data: data, dataType: 'json', mimeType: 'application/json'}
 
-	_admin.ajax('post', '/admin/access/save', params, function(resp) {
+	_admin.ajax('post', '/admin/access/rule/save', params, function(resp) {
 		_admin.access.requestRules(_admin.flash, resp)
 		_admin.reveal(_admin.access.dom.accessForm, false)
 	})
@@ -230,12 +234,71 @@ _admin.access.deleteRule = function() {
 
 	let params = {data: data, dataType: 'json', mimeType: 'application/json'}
 
-	_admin.ajax('post', '/admin/access/delete', params, function(resp) {		
+	_admin.ajax('post', '/admin/access/rule/delete', params, function(resp) {		
 		_admin.reveal(_admin.access.dom.accessForm, false)
 		_admin.access.requestRules(_admin.flash, resp)
 	})
 }
 
+_admin.access.reorderRule = function(step) {
+	_admin.clearFlash()
+	
+	let ruleId = $(_admin.access.dom.ruleSelector).val()
+	if (ruleId === "0") {
+		_admin.flash({error: true, message: 'Please first select a rule'})
+		return
+	}
+	
+	let trList$ = $(`${_admin.access.dom.rulesDisplayTable} tr`)
+	for (let i = 0; i < trList$.length; i++) {
+		let tr$ = $(trList$[i])
+		if (tr$.attr('data-id') === ruleId) {
+			if (step > 0) {
+				// Move row upwards
+				let prev$ = tr$.prev('tr')
+				if (prev$.length > 0) {
+					tr$.insertBefore(prev$)
+				}
+			}
+			else {
+				// Move row downwards
+				let next$ = tr$.next('tr')
+				if (next$.length > 0 && next$.attr('data-id') !== '0') {
+					tr$.insertAfter(next$)
+				}
+			}
+		}
+	}
+}
+
+_admin.access.commitRuleReorder = function() {
+	let ruleIds = []
+	$(`${_admin.access.dom.rulesDisplayTable} tr`).each(function() {
+		let ruleId = $(this).attr('data-id')
+		if (ruleId > 0) {
+			ruleIds.push(ruleId)
+		}
+	})
+
+	let data = {
+		ruleIds: ruleIds.join(),
+	}
+	
+	let params = {data: data, dataType: 'json', mimeType: 'application/json'}
+	
+	_admin.ajax('post', '/admin/access/rule/reorder', params, function(resp) {		
+		_admin.reveal(_admin.access.dom.accessForm, false)
+		_admin.access.requestRules(_admin.flash, resp)
+	})
+}
+
+_admin.access.ruleIsSelected = function() {
+	let flag =  $(_admin.access.dom.ruleSelector).val() > 0
+	if (! flag) {
+		_admin.flash({error: true, message: "Select a rule before attempting to modify/delete it"})
+	}
+	return flag
+}
 
 
 $(function(){
@@ -275,9 +338,15 @@ $(function(){
 	})
 
 	$(_admin.access.dom.ruleSelector).change(function() {
+		_admin.clearFlash()
+
 		if (! $(_admin.access.dom.accessForm).hasClass('invis')) {
 			_admin.access.populateRuleForm()
 		}
+		
+		let ruleId = $(this).val()
+		$(`${_admin.access.dom.rulesDisplayTable} tr`).removeClass('highlight')
+		$(`${_admin.access.dom.rulesDisplayTable} tr[data-id=${ruleId}]`).addClass('highlight')
 	})
 	
 	$(_admin.access.dom.ruleAddIcon).click(function() {
@@ -286,7 +355,9 @@ $(function(){
 	})
 
 	$(_admin.access.dom.ruleUpdateIcon).click(function() {
-		_admin.access.populateRuleForm()
+		if (_admin.access.ruleIsSelected()) {
+			_admin.access.populateRuleForm()
+		}
 	})
 	
 	$(_admin.access.dom.submitRuleFormButton).click(function() {
@@ -295,7 +366,9 @@ $(function(){
 	
 	
 	$(_admin.access.dom.ruleDeleteIcon).click(function() {		
-		_admin.access.dialog.deleteRule.dialog('open')		
+		if (_admin.access.ruleIsSelected()) {
+			_admin.access.dialog.deleteRule.dialog('open')
+		}	
 	})
 	
 		
@@ -303,5 +376,22 @@ $(function(){
 		_admin.reveal(_admin.access.dom.accessForm, false)
 	})
 
+	$(_admin.access.dom.moveRuleUpIcon).click(function() {
+		if (_admin.access.ruleIsSelected()) {
+			_admin.access.reorderRule(1)
+		}
+	})
+
+	$(_admin.access.dom.moveRuleDownIcon).click(function() {
+		if (_admin.access.ruleIsSelected()) {
+			_admin.access.reorderRule(-1)
+		}
+	})
+
+	$(_admin.access.dom.commitRuleOrderingIcon).click(function() {
+		if (_admin.access.ruleIsSelected()) {
+			_admin.access.commitRuleReorder()
+		}
+	})
 
 })

@@ -31,7 +31,7 @@ _admin.clearFlash = function() {
 	$(_admin.dom.flasher).text('')
 }
 
-_admin.reveal = function(ele, flag) {
+_admin.reveal = function(ele, flag = true) {
 	if (flag) {
 		$(ele).removeClass('invis')
 	}
