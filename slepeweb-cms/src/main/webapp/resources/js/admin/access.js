@@ -17,6 +17,7 @@ _admin.access.dom.ruleDeleteIcon = `${_admin.access.dom.ruleSelectorWrapper} i#r
 _admin.access.dom.submitRuleFormButton = `${_admin.access.dom.accessForm} button.action`
 _admin.access.dom.cancelForm = `${_admin.access.dom.accessForm} button.reset`
 _admin.access.dom.deleteConfirm = 'div#rule-delete-confirm'
+_admin.access.dom.ruleUpdateBlock = 'div#rule-update-block'
 _admin.access.dom.rulesDisplayTable = 'table#rules-display-table'
 _admin.access.dom.rulesDataTable = 'table#rules-data-table'
 _admin.access.dom.moveRuleUpIcon = 'i#rule-moveup-icon'
@@ -345,19 +346,20 @@ $(function(){
 		}
 		
 		let ruleId = $(this).val()
+		_admin.unhide(_admin.access.dom.ruleUpdateBlock, ruleId > 0)
+		
 		$(`${_admin.access.dom.rulesDisplayTable} tr`).removeClass('highlight')
 		$(`${_admin.access.dom.rulesDisplayTable} tr[data-id=${ruleId}]`).addClass('highlight')
 	})
 	
 	$(_admin.access.dom.ruleAddIcon).click(function() {
 		$(_admin.access.dom.ruleSelector).val(0)
+		_admin.unhide(_admin.access.dom.ruleUpdateBlock, false)
 		_admin.access.populateRuleForm()
 	})
 
 	$(_admin.access.dom.ruleUpdateIcon).click(function() {
-		if (_admin.access.ruleIsSelected()) {
-			_admin.access.populateRuleForm()
-		}
+		_admin.access.populateRuleForm()
 	})
 	
 	$(_admin.access.dom.submitRuleFormButton).click(function() {
@@ -366,9 +368,7 @@ $(function(){
 	
 	
 	$(_admin.access.dom.ruleDeleteIcon).click(function() {		
-		if (_admin.access.ruleIsSelected()) {
-			_admin.access.dialog.deleteRule.dialog('open')
-		}	
+		_admin.access.dialog.deleteRule.dialog('open')
 	})
 	
 		
@@ -377,21 +377,15 @@ $(function(){
 	})
 
 	$(_admin.access.dom.moveRuleUpIcon).click(function() {
-		if (_admin.access.ruleIsSelected()) {
-			_admin.access.reorderRule(1)
-		}
+		_admin.access.reorderRule(1)
 	})
 
 	$(_admin.access.dom.moveRuleDownIcon).click(function() {
-		if (_admin.access.ruleIsSelected()) {
-			_admin.access.reorderRule(-1)
-		}
+		_admin.access.reorderRule(-1)
 	})
 
 	$(_admin.access.dom.commitRuleOrderingIcon).click(function() {
-		if (_admin.access.ruleIsSelected()) {
-			_admin.access.commitRuleReorder()
-		}
+		_admin.access.commitRuleReorder()
 	})
 
 })

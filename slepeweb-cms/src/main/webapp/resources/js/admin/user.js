@@ -11,6 +11,7 @@ _admin.user.dom.siteSelectorWrapper = `${_admin.user.tab} div#site-selector-wrap
 _admin.user.dom.rolesList = 'div#roles-list'
 _admin.user.dom.rolesStr = `${_admin.user.dom.rolesList} textarea`
 
+_admin.user.dom.userUpdateBlock = 'div#user-update-block'
 _admin.user.dom.userSelector = 'select#user-selector'
 _admin.user.dom.siteSelector = `${_admin.user.dom.siteSelectorWrapper} select#site-selector`
 _admin.user.dom.userAddIcon = `${_admin.user.dom.userSelectorWrapper} i#user-add-icon`
@@ -232,11 +233,18 @@ $(function(){
 		
 	_admin.user.requestUserSectionData()
 	
-	$(`${_admin.user.dom.userSelector}, ${_admin.user.dom.siteSelector}`).change(function() {
+	$(_admin.user.dom.userSelector).change(function() {
+		_admin.unhide(_admin.user.dom.userUpdateBlock, $(this).val() > 0)
 		_admin.user.requestUserSectionData()
 	})
 	
+	$(_admin.user.dom.siteSelector).change(function() {
+		_admin.user.requestUserSectionData()
+	})
+
 	$(_admin.user.dom.userAddIcon).click(function() {
+		_admin.unhide(_admin.user.dom.userUpdateBlock, false)
+		$(_admin.user.dom.userSelector).val(0)
 		_admin.user.clearUserDetails()
 		_admin.user.displayUserDetails(true)
 		_admin.user.fadeSection([1,2,3]);

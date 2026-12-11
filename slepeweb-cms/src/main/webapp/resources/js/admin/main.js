@@ -32,11 +32,19 @@ _admin.clearFlash = function() {
 }
 
 _admin.reveal = function(ele, flag = true) {
+	_admin.display(ele, 'invis', flag)
+}
+
+_admin.unhide = function(ele, flag = true) {
+	_admin.display(ele, 'hidden', flag)
+}
+
+_admin.display = function(ele, clazz = 'invis', flag = true) {
 	if (flag) {
-		$(ele).removeClass('invis')
+		$(ele).removeClass(clazz)
 	}
 	else {
-		$(ele).addClass('invis')
+		$(ele).addClass(clazz)
 	}
 }
 

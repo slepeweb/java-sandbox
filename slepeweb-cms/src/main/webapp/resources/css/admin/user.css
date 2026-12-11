@@ -17,7 +17,7 @@ div#flasher h2.error {
 div.gridded {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
-	width: 60%;
+	width: 70%;
 }
 
 div.gridded div:nth-child(2) {
@@ -45,6 +45,10 @@ div#user-form {
 
 div.invis {
 	display: none;
+}
+
+div.hidden {
+	visibility: hidden;
 }
 
 i.fa-plus, i.fa-pencil, i.fa-trash-can, i.fa-angles-up, i.fa-angles-down, i.fa-floppy-disk {
