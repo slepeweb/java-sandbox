@@ -23,6 +23,7 @@ import com.slepeweb.cms.bean.json.Site4Json;
 import com.slepeweb.cms.bean.json.User4Json;
 import com.slepeweb.cms.constant.FieldName;
 import com.slepeweb.cms.service.AccessService;
+import com.slepeweb.cms.service.AdminService;
 import com.slepeweb.cms.service.QandAService;
 import com.slepeweb.cms.service.SiteService;
 import com.slepeweb.cms.service.UserService;
@@ -40,6 +41,7 @@ public class AdminController extends BaseController {
 	@Autowired private SiteService siteService;
 	@Autowired private QandAService qandAService;
 	@Autowired private AccessService accessService;
+	@Autowired private AdminService adminService;
 	
 	@RequestMapping(value="/$", method=RequestMethod.GET)
 	public String globalAdmin(HttpServletRequest req) {		
@@ -143,6 +145,9 @@ public class AdminController extends BaseController {
 		return u;
 	}
 	
+	public record AdminUserSavePack(User u, boolean globalAdminRequest,  boolean userIsNew, 
+			boolean updatePassword, boolean updateProtected, QandAList qal, RestResponse resp) {}
+	
 	@RequestMapping(value="/user/save", method=RequestMethod.POST, produces="application/json")
 	@ResponseBody
 	public RestResponse saveUser(HttpServletRequest req) throws Exception {
@@ -157,7 +162,7 @@ public class AdminController extends BaseController {
 		
 		//  This ensures targetUser is not null, and has an id of 0 if new
 		User u = getUser(targetUserId);
-		boolean isNew = u.isNew();
+		boolean isNew = u.isNew(), updatePassword = false, updateProtected = false;
 				
 		// First update names, addresses, etc.
 		u.setAlias(req.getParameter(FieldName.ALIAS));
@@ -166,55 +171,32 @@ public class AdminController extends BaseController {
 		u.setEmail(req.getParameter(FieldName.EMAIL));
 		u.setPhone(req.getParameter(FieldName.PHONE));
 		
+		String pwd = req.getParameter("password");
+		if (StringUtils.isNotBlank(pwd)) {
+			StandardPasswordEncoder encoder = new StandardPasswordEncoder();
+			u.setPassword(encoder.encode(pwd));
+			updatePassword = true;
+		}
+		
+		String editorStr = req.getParameter(FieldName.EDITOR);
+		if (loggedInUser.isGlobalAdmin() && editorStr != null) {
+			u.setEditor(editorStr.equals("true"));
+			u.setEnabled(req.getParameter(FieldName.ENABLED).equals("true"));
+			updateProtected = true;
+		}
+
+		// Now evaluate secret Q and A's
+		QandAList qal = new QandAList().fillFromRequest(req, 3).trim();
+		this.qandAService.update(u, qal);
+		
 		if (! u.isDefined4Insert()) {
 			resp.setError(true).addMessage("User NOT saved - missing data");
 			return resp;
 		}
-		
-		// Now update secret Q and A's
-		QandAList qal = new QandAList().fillFromRequest(req, 3).trim();
-		this.qandAService.update(u, qal);
-		
-		/*
-		 * TODO: Move multiple db ops into a service class, wrapped by a db transacction
-		 */
-		
-		if (isNew) {
-			u = this.userService.save(u);
-		}
-		else {
-			this.userService.updateCore(u);
-		}
-				
-		String password = req.getParameter("password");
-		if (StringUtils.isNotBlank(password)) {
-			StandardPasswordEncoder encoder = new StandardPasswordEncoder();
-			u.setPassword(encoder.encode(password));
-			this.userService.updatePassword(u);
-			resp.addMessage("Password updated");
-		}
-		
-		if (loggedInUser.isGlobalAdmin()) {
-			String editorStr = req.getParameter(FieldName.EDITOR);
-			if (editorStr != null) {
-				u.setEditor(editorStr.equals("true"));
-				u.setEnabled(req.getParameter(FieldName.ENABLED).equals("true"));
-				this.userService.updateProtected(u);
-				resp.addMessage("Protected attributes updated");
-			}
-		}
-		
-		String msgFormat = isNew ? "New user '%s' created" : "User '%s' updated";
-		resp.addMessage(String.format(msgFormat, u.getAlias()));
-		
-		/*
-		// IFF logged-in user has been update THEN replace user object in the session
-		if (loggedInUser.getId().equals(u.getId())) {
-			req.getSession().setAttribute(AttrName.USER, u);
-			resp.addMessage("Session updated");
-		}
-		*/
-		
+
+		AdminUserSavePack pack = new AdminUserSavePack(u, loggedInUser.isGlobalAdmin(), isNew, 
+				updatePassword, updateProtected, qal, resp);
+		this.adminService.saveUser(pack);
 		return resp; 
 	}
 	
@@ -307,7 +289,6 @@ public class AdminController extends BaseController {
 		rule.setRolePattern(req.getParameter("rolePattern"));
 		rule.setEnabled(req.getParameter("mode").equals("true"));
 		rule.setAccess(Integer.valueOf(req.getParameter("access")));
-		//rule.setOrdering(Integer.valueOf(req.getParameter("ordering")));
 		
 		if (! rule.isDefined4Insert()) {
 			resp.setError(true).addMessage("Rule NOT saved - missing data");
