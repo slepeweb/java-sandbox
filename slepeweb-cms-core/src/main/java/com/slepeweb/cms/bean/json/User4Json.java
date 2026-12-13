@@ -65,6 +65,11 @@ public class User4Json {
 		return sb.toString().trim();
 	}
 
+	public String getFullNameReversed() {
+		// Actually, first and last names are mandatory, so ...
+		return String.format("%s, %s", this.lastName, this.firstName);
+	}
+
 	public User4Json setLastName(String name) {
 		this.lastName = name;
 		return this;

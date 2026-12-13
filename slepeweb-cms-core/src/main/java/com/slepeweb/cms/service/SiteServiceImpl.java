@@ -105,7 +105,7 @@ public class SiteServiceImpl extends BaseServiceImpl implements SiteService {
 
 	public List<Site> getAllSites() {
 		return this.jdbcTemplate.query(
-			"select * from site", new RowMapperUtil.SiteMapper());
+			"select * from site where id > 0", new RowMapperUtil.SiteMapper());
 	}
 
 	public List<Site> getAllSites(User u, String role) {

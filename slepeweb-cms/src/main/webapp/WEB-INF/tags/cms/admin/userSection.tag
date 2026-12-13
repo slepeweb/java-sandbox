@@ -10,7 +10,7 @@
 </p>
 
 <p>
-	If you select a site, you will then be able to update the currently selected user's roles on that site.
+	If you then select a site, you will then be able to update the currently selected user's roles on that site.
 </p>
 
 <admin:userSelector />

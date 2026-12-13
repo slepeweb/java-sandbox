@@ -6,25 +6,19 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.StandardPasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 
 import com.slepeweb.cms.bean.QandAList;
 import com.slepeweb.cms.bean.SiteConfigCache;
 import com.slepeweb.cms.bean.User;
-import com.slepeweb.cms.constant.AttrName;
-import com.slepeweb.cms.constant.FieldName;
 import com.slepeweb.cms.constant.SiteConfigKey;
 import com.slepeweb.cms.except.ResourceException;
 import com.slepeweb.cms.service.CmsService;
 import com.slepeweb.cms.service.QandAService;
 import com.slepeweb.cms.service.UserService;
 import com.slepeweb.common.service.SendMailService;
-import com.slepeweb.common.util.HttpUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 
 @Controller
 @RequestMapping("/user")
@@ -38,93 +32,7 @@ public class UserController extends BaseController {
 	@Autowired private SendMailService sendMailService;
 	@Autowired private SiteConfigCache siteConfigCache;
 	
-	
-	@RequestMapping(value="/update/form/{userId}", method=RequestMethod.GET)
-	public String form4OtherUser(
-		@PathVariable long userId,
-		HttpServletRequest req,
-		ModelMap model) throws Exception { 		
 		
-		User loggedInUser = getUser(req);
-		Long siteId = getSiteId(req);
-		UserInfo info = getUserInfo(loggedInUser, userId, siteId);
-		
-		model.addAttribute("_nominatedUser", info.nominatedUser);
-		model.addAttribute("_qandA", this.qandAService.getQandAList(info.nominatedUser));		
-		model.addAttribute("_isError", info.isError);
-		model.addAttribute("_isAdmin", info.isAdmin);
-		model.addAttribute("_allUsers", info.isAdmin ? this.userService.getAll() : null);
-		
-		return "user/userForm"; 
-	}
-	
-	public record UserInfo(boolean isError, boolean isAdmin, User nominatedUser) {}
-	
-	private UserInfo getUserInfo(User loggedInUser, long nominatedUserId, long siteId) {
-		boolean isAdmin = loggedInUser.hasRole(siteId, User.ADMIN);
-		boolean isError = false;
-		User nominatedUser = loggedInUser;
-		
-		if (nominatedUserId != loggedInUser.getId().longValue()) {
-			if (isAdmin) {
-				nominatedUser = this.userService.get(nominatedUserId);
-				if (nominatedUser == null) {
-					LOG.error("No such user " + nominatedUserId);
-					nominatedUser = loggedInUser;
-					isError = true;
-				}
-			}
-			else {
-				isError = true;
-			}
-		}
-		
-		return new UserInfo(isError, isAdmin, nominatedUser);
-	}
-
-	@RequestMapping(value="/update/action/{userId}", method=RequestMethod.POST)
-	public String formSubmit(
-		@PathVariable long userId,
-		HttpServletRequest req,
-		HttpServletResponse res,
-		ModelMap model) throws Exception {
- 		
-		User loggedInUser = getUser(req);
-		Long siteId = getSiteId(req);
-		UserInfo info = getUserInfo(loggedInUser, userId, siteId);
-		
-		// First update names, addresses, etc.
-		User u = info.nominatedUser;
-		u.setFirstName(req.getParameter(FieldName.FIRSTNAME));
-		u.setLastName(req.getParameter(FieldName.LASTNAME));
-		u.setEmail(req.getParameter(FieldName.EMAIL));
-		u.setPhone(req.getParameter(FieldName.PHONE));
-		
-		String password = req.getParameter("password");
-		if (StringUtils.isNotBlank(password)) {
-			StandardPasswordEncoder encoder = new StandardPasswordEncoder();
-			u.setPassword(encoder.encode(password));
-		}
-				
-		// Now update secret Q and A's
-		QandAList qal = new QandAList().fillFromRequest(req, 3).trim();
-		this.qandAService.update(u, qal);
-		this.userService.save(u);
-
-		// IFF logged-in user has been update THEN replace user object in the session
-		if (loggedInUser.getId().equals(u.getId())) {
-			req.getSession().setAttribute(AttrName.USER, u);
-			LOG.info(String.format("Session updated for user %s", loggedInUser));
-		}
-		
-		// Re-direct request to form page
-		String msg = "User details saved";
-		res.sendRedirect(String.format("%s/user/update/form/%d?flash=%s", 
-				req.getContextPath(), u.getId(), HttpUtil.encodeUrl(msg)));
-		
-		return null; 
-	}
-	
 	@RequestMapping(value="/forgot/password")
 	public String forgotPassword(
 			HttpServletRequest req,

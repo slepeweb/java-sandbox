@@ -137,7 +137,7 @@ public class UserServiceImpl extends BaseServiceImpl implements UserService {
 	
 	public List<User> getAll() {
 		return this.jdbcTemplate.query(
-				"select * from user", new RowMapperUtil.UserMapper());
+				"select * from user order by lastname, firstname", new RowMapperUtil.UserMapper());
 	}
 	
 	public User getBySecret(String secret) {

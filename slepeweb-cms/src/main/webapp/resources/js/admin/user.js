@@ -101,7 +101,7 @@ _admin.user.populateUserSelector = function(userId, allUsers) {
 		
 		for (u of allUsers) {
 			selected = userId == u.id
-			select$.append(`<option value="${u.id}" ${selected ? 'selected' : ''}>${u.alias}</option>`)
+			select$.append(`<option value="${u.id}" ${selected ? 'selected' : ''}>${u.fullNameReversed}</option>`)
 		}
 	}
 }
@@ -317,7 +317,7 @@ $(function(){
 		
 		let params = {data: data, dataType: 'json', mimeType: 'application/json'}
 		
-		_admin.ajax('post', '/admin/roles/save', params, function(resp) {
+		_admin.ajax('post', '/admin/user/roles/save', params, function(resp) {
 			_admin.flash(resp)
 			_admin.user.displayUserDetails(false)
 		})

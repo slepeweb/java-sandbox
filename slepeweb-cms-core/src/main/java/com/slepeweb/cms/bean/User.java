@@ -17,7 +17,7 @@ public class User extends CmsBean {
 	public static final String VISITOR = "visitor";
 	public static final String EDITOR = "editor";
 	public static final String ADMIN = "admin";
-	public static final String MI6 = "mi6";
+	public static final String GLOBAL_ADMIN = "globaladmin";
 	
 	private Long id;
 	private String alias, firstName, lastName, email, phone, password, qandA, secret;
@@ -70,7 +70,7 @@ public class User extends CmsBean {
 	}
 	
 	public boolean isGlobalAdmin() {
-		return getId().equals(1L);
+		return hasRole(-1L, GLOBAL_ADMIN);
 	}
 	
 	public User setId(Long id) {
