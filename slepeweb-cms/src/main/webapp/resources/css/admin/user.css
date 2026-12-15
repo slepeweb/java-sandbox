@@ -51,7 +51,7 @@ div.hidden {
 	visibility: hidden;
 }
 
-i.fa-plus, i.fa-pencil, i.fa-trash-can, i.fa-angles-up, i.fa-angles-down, i.fa-floppy-disk {
+i.fa-plus, i.fa-pencil, i.fa-trash-can {
 	font-size: 1.5em;
 }
 
@@ -71,3 +71,12 @@ div.inputs span.mandatory {
 	color: red;
 	font-size: 1.5em;
 }
+
+div#user-form, div#access-form {
+	margin-top: 4em;
+}
+
+div#user-form h2, div#access-form h2 {
+	color: #016b9b;
+}
+

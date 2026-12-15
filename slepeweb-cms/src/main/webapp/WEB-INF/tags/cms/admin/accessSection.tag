@@ -2,7 +2,9 @@
         
 <cms:debug><!-- tags/cms/admin/accessSection.tag --></cms:debug>
 
-<h1>User access admin</h1>
+<h1>User access admin 
+	<span class="action-icon"><i id="cache-refresh-icon" class="fa-solid fa-arrows-rotate" title="Refresh access cache"></i></i></span>
+</h1>
 
 <p>
 	Use this section to manage user access control. First, pick a site ...

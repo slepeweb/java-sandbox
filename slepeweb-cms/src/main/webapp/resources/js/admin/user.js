@@ -143,6 +143,9 @@ _admin.user.populateUserDetails = function(user, isAdminRequest = false) {
 	if (isAdminRequest) {
 		$('input.admin-only').removeProp('disabled')
 	}
+	
+	$(`${_admin.user.dom.userForm} h2`).text(user.id === 0 ? 'Create new user' : `Update user '${user.fullNameReversed}'`)
+
 }
 
 _admin.user.populateQandA = function(list) {
@@ -156,7 +159,7 @@ _admin.user.populateQandA = function(list) {
 }
 
 _admin.user.displayUserDetails = function(flag) {
-	_admin.reveal(_admin.user.dom.userForm, flag)
+	_admin.makeVisible(_admin.user.dom.userForm, flag)
 }
 
 _admin.user.fadeSection = function(sections, nofade = false) {
@@ -194,7 +197,7 @@ _admin.user.deleteUser = function() {
 	let params = {data: data, dataType: 'json', mimeType: 'application/json'}
 
 	_admin.ajax('post', '/admin/user/delete', params, function(resp) {		
-		_admin.reveal(_admin.user.dom.userForm, false)
+		_admin.makeVisible(_admin.user.dom.userForm, false)
 		_admin.user.requestUserSectionData(_admin.flash, resp)
 	})
 }

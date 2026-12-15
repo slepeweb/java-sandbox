@@ -14,6 +14,7 @@ import com.slepeweb.cms.bean.Item;
 import com.slepeweb.cms.bean.LinkFilter;
 import com.slepeweb.cms.bean.Site;
 import com.slepeweb.cms.bean.SiteConfigCache;
+import com.slepeweb.cms.bean.User;
 import com.slepeweb.cms.component.CacheRefresher;
 import com.slepeweb.cms.service.ItemService;
 import com.slepeweb.cms.utils.CookieHelper;
@@ -49,9 +50,12 @@ public class PageController extends BaseController {
 	}
 	
 	@RequestMapping(value="/$cache_refresh$")	
-	public void updateCaches(HttpServletResponse res) throws Exception {		
-		this.cacheRefresher.execute();
-		res.sendRedirect("/");
+	public void updateCaches(HttpServletRequest req, HttpServletResponse res) throws Exception {		
+		User loggedInUser = getUser(req);
+		if (loggedInUser.isGlobalAdmin()) {
+			this.cacheRefresher.execute();
+			res.sendRedirect("/");
+		}
 	}
 	
 	@RequestMapping(value="/spring/homepage")	

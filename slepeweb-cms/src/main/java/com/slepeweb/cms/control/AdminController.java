@@ -21,6 +21,7 @@ import com.slepeweb.cms.bean.Site;
 import com.slepeweb.cms.bean.User;
 import com.slepeweb.cms.bean.json.Site4Json;
 import com.slepeweb.cms.bean.json.User4Json;
+import com.slepeweb.cms.component.CacheRefresher;
 import com.slepeweb.cms.constant.FieldName;
 import com.slepeweb.cms.service.AccessService;
 import com.slepeweb.cms.service.AdminService;
@@ -42,6 +43,7 @@ public class AdminController extends BaseController {
 	@Autowired private QandAService qandAService;
 	@Autowired private AccessService accessService;
 	@Autowired private AdminService adminService;
+	@Autowired private CacheRefresher cacheRefresher;
 	
 	@RequestMapping(value="/$", method=RequestMethod.GET)
 	public String globalAdmin(HttpServletRequest req) {		
@@ -345,5 +347,16 @@ public class AdminController extends BaseController {
 		return resp;
 	}
 	
+	@RequestMapping(value="/$cache_refresh$", method=RequestMethod.GET, produces="application/json")
+	@ResponseBody	
+	public RestResponse updateCaches(HttpServletRequest req) throws Exception {
+		
+		RestResponse resp = checkAccessCredentials(req, "No authority to refresh caches");
+		if (resp.isError()) {return resp;}
+		
+		// This service creates its own RestResponse reply
+		return this.cacheRefresher.execute();
+	}
+
 
 }

@@ -5,6 +5,9 @@
 
 <div id="access-form" class="invis">
 
+	<hr />
+	<h2></h2>
+
 	<div class="ff">
 		<label>Mode:</label>
 		<div class="inputs">

@@ -23,6 +23,7 @@ _admin.access.dom.rulesDataTable = 'table#rules-data-table'
 _admin.access.dom.moveRuleUpIcon = 'i#rule-moveup-icon'
 _admin.access.dom.moveRuleDownIcon = 'i#rule-movedown-icon'
 _admin.access.dom.commitRuleOrderingIcon = 'i#rule-movesave-icon'
+_admin.access.dom.cacheRefreshIcon = 'i#cache-refresh-icon'
 
 
 _admin.access.fmt.status = function(i) {
@@ -157,7 +158,10 @@ _admin.access.populateRulesTable = function(rules, selectedId = 0) {
 
 _admin.access.populateRuleForm = function() {
 	let ruleId = $(_admin.access.dom.ruleSelector).val()
-	_admin.reveal(_admin.access.dom.accessForm)
+	let ruleName = $(`${_admin.access.dom.ruleSelector} option:selected`).text()
+	_admin.makeVisible(_admin.access.dom.accessForm)
+	
+	$(`${_admin.access.dom.accessForm} h2`).text(ruleId === '0' ? 'Create new rule' : `Update rule '${ruleName}'`)
 	
 	// mode is handled separately
 	let mode = $(`${_admin.access.dom.modeFilterRadio}:checked`).val()
@@ -218,7 +222,7 @@ _admin.access.saveRule = function() {
 
 	_admin.ajax('post', '/admin/access/rule/save', params, function(resp) {
 		_admin.access.requestRules(_admin.flash, resp)
-		_admin.reveal(_admin.access.dom.accessForm, false)
+		_admin.makeVisible(_admin.access.dom.accessForm, false)
 	})
 
 }
@@ -236,7 +240,7 @@ _admin.access.deleteRule = function() {
 	let params = {data: data, dataType: 'json', mimeType: 'application/json'}
 
 	_admin.ajax('post', '/admin/access/rule/delete', params, function(resp) {		
-		_admin.reveal(_admin.access.dom.accessForm, false)
+		_admin.makeVisible(_admin.access.dom.accessForm, false)
 		_admin.access.requestRules(_admin.flash, resp)
 	})
 }
@@ -288,7 +292,7 @@ _admin.access.commitRuleReorder = function() {
 	let params = {data: data, dataType: 'json', mimeType: 'application/json'}
 	
 	_admin.ajax('post', '/admin/access/rule/reorder', params, function(resp) {		
-		_admin.reveal(_admin.access.dom.accessForm, false)
+		_admin.makeVisible(_admin.access.dom.accessForm, false)
 		_admin.access.requestRules(_admin.flash, resp)
 	})
 }
@@ -301,6 +305,14 @@ _admin.access.ruleIsSelected = function() {
 	return flag
 }
 
+_admin.access.refreshCache = function() {
+	let params = {dataType: 'json', mimeType: 'application/json'}
+
+	_admin.ajax('get', '/admin/$cache_refresh$', params, function(resp) {		
+		_admin.unhide(_admin.access.dom.cacheRefreshIcon, false)
+		_admin.flash(resp)
+	})
+}
 
 $(function(){
 	// Default mode filter to 'r'
@@ -373,7 +385,7 @@ $(function(){
 	
 		
 	$(_admin.access.dom.cancelForm).click(function() {
-		_admin.reveal(_admin.access.dom.accessForm, false)
+		_admin.makeVisible(_admin.access.dom.accessForm, false)
 	})
 
 	$(_admin.access.dom.moveRuleUpIcon).click(function() {
@@ -386,6 +398,10 @@ $(function(){
 
 	$(_admin.access.dom.commitRuleOrderingIcon).click(function() {
 		_admin.access.commitRuleReorder()
+	})
+
+	$(_admin.access.dom.cacheRefreshIcon).click(function() {
+		_admin.access.refreshCache()
 	})
 
 })

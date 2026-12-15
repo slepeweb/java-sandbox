@@ -73,6 +73,10 @@ public class User extends CmsBean {
 		return hasRole(-1L, GLOBAL_ADMIN);
 	}
 	
+	public boolean isAdmin(Long siteId) {
+		return isGlobalAdmin() || hasRole(siteId, ADMIN);
+	}
+	
 	public User setId(Long id) {
 		this.id = id;
 		return this;

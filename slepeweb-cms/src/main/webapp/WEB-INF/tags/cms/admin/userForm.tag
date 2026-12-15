@@ -6,6 +6,9 @@
 
 <div id="user-form" <c:if test="${empty personal}">class="invis"</c:if>>
 
+	<hr />
+	<h2></h2>
+	
 	<div class="ff">
 		<label>Alias:</label>
 		<div class="inputs"><input type="text" name="alias" value="" /> <span class="mandatory">*</span></div>

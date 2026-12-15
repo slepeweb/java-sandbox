@@ -37,7 +37,7 @@ table#rules-display-table tr.highlight td {
 div#rule-selector-wrapper {
 	display: grid;
 	grid-template-columns: 1fr 1fr 1fr;
-	width: 90%;
+	width: 100%;
 }
 
 div#rule-selector-wrapper div:first-child {
@@ -48,7 +48,16 @@ div#rule-selector-wrapper div:nth-child(2) {
 	grid-column: 2 / span 3;
 }
 
-
 p.tight-para {
 	margin: 0 0 0.5em 0
+}
+
+i.fa-angles-up, i.fa-angles-down, i.fa-floppy-disk {
+	font-size: 1.5em;
+	
+}
+
+i.fa-arrows-rotate {
+	color: green;
+	margin-left: 2em;
 }
