@@ -1,5 +1,6 @@
 package com.slepeweb.money.control;
 
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
@@ -69,10 +70,10 @@ public class AccountController extends BaseController {
 	}
 	
 	@RequestMapping(value="/form/{accountId}", method=RequestMethod.GET)
-	public String updateForm(@PathVariable long accountId, ModelMap model) {
+	public String updateForm(@PathVariable long accountId, HttpServletRequest req, ModelMap model) {
 		
 		Account a = this.accountService.get(accountId);
-		
+		getHistory(req).setLastAccount(a);
 		model.addAttribute("_account", a);
 		
 		/* Cater for possibility that an old savings account did not have a
@@ -82,6 +83,11 @@ public class AccountController extends BaseController {
 		
 		model.addAttribute("_formMode", "update");
 		model.addAttribute("_numDeletableTransactions", this.transactionService.getNumTransactionsForAccount(accountId));
+			
+		List<String[]> list  = new ArrayList<String[]>();
+		list.add(new String[] {"/account/list/savings", "List only savings"});		
+		model.addAttribute("_menuadd", list);
+		
 		return "accountForm";
 	}
 	
@@ -103,8 +109,7 @@ public class AccountController extends BaseController {
 			setRollNo(req.getParameter("rollno")).
 			setClosed(! req.getParameter("status").equals("open")).
 			setOpeningBalance(Util.parsePounds(req.getParameter("opening"))).
-			setNote(req.getParameter("note")).
-			setReconciled(Util.parsePounds(req.getParameter("reconciled")));
+			setNote(req.getParameter("note"));
 		
 		if (isSavingsAccount) {
 			SavingsAccount sa = (SavingsAccount) a;

@@ -94,10 +94,10 @@ public class AccountServiceImpl extends BaseServiceImpl implements AccountServic
 			// Do NOT update balance here - that's the job of saveBalance()
 			this.jdbcTemplate.update(
 					"update account set name = ?, type = ?, sortcode = ?, accountno = ?, rollno = ?, openingbalance = ?, " + 
-							"closed = ?, note = ?, reconciled = ? where id = ?", 
+							"closed = ?, note = ? where id = ?", 
 					a.getName(), a.getType(), a.getSortCode(), a.getAccountNo(),
 					a.getRollNo(), a.getOpeningBalance(), a.isClosed(), 
-					a.getNote(), a.getReconciled(), a.getId());
+					a.getNote(), a.getId());
 			
 			if (nameChanged) {
 				// Update transaction documents in solr, which store account name, NOT id.

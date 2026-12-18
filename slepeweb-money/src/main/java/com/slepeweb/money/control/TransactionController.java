@@ -227,7 +227,6 @@ public class TransactionController extends BaseController {
 		if (t != null) {
 			getHistory(req).setLastTransaction(t);
 			flash = String.format("success|Transaction successfully %s", isUpdateMode ? "updated" : "added");
-			//this.cookieService.updateLastEnteredCookie(t.getEntered(), req, res);
 		
 			return new RedirectView(String.format("%s/transaction/form/%d?flash=%s", 
 				req.getContextPath(), t.getId(), Util.encodeUrl(flash)));

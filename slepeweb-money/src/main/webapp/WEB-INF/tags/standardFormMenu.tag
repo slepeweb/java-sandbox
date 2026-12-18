@@ -2,7 +2,7 @@
 	include file="/WEB-INF/jsp/tagDirectives.jsp" %><%@ 
 	attribute name="entity" required="true" rtexprvalue="true" %><%@ 
 	attribute name="many" required="false" rtexprvalue="true" %><%@ 
-	attribute name="menuadd" required="false" rtexprvalue="true" %>
+	attribute name="menuadd" required="false" rtexprvalue="true" type="java.util.List" %>
 
 <!-- standardFormMenu.tag -->
 
@@ -18,6 +18,10 @@
 		<li><a href="${_ctxPath}/${entity}/list" title="List existing ${several}">List ${several}</a></li>
 	</c:if>
 	
-	<c:if test="${not empty menuadd}"><li>${menuadd}</li></c:if>
+	<c:if test="${not empty menuadd}">
+		<c:forEach items="${menuadd}" var="pair">
+			<li><a href="${_ctxPath}${pair[0]}">${pair[1]}</a></li>
+		</c:forEach>
+	</c:if>
 </ul>
 	
