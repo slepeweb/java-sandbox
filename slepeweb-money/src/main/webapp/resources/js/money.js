@@ -95,6 +95,11 @@ _money.shared.eraseFormField = function(ele$) {
 	}
 }
 
+_money.shared.appendMenuItem = function(href, label) {
+	$('div.menu ul').append(`<li><a href="${webContext}${href}">${label}</a></li>`)
+}
+
+
 $(function() {
 	// Dialog common to most/all forms, display when forms contain errors
 	$("#form-error-dialog").dialog({

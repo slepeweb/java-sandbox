@@ -14,8 +14,8 @@
 
 <mny:standardLayout>
 
-	<mny:standardFormPageHeading entity="account" menuadd="${_menuadd}" />
-	
+	<%-- One more menu item is added later using javascript --%>
+	<mny:standardFormPageHeading entity="account" />
 	
 	<form id="account-form" method="post" action="${_ctxPath}/account/update">	  
 	    <table>
@@ -127,6 +127,8 @@
 <script>
 $(function() {
 	$('input[name=name]').focus()
+	
+	_money.shared.appendMenuItem('/account/list/savings', 'List only savings')
 })
 </script>
 

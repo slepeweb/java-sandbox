@@ -83,10 +83,6 @@ public class AccountController extends BaseController {
 		
 		model.addAttribute("_formMode", "update");
 		model.addAttribute("_numDeletableTransactions", this.transactionService.getNumTransactionsForAccount(accountId));
-			
-		List<String[]> list  = new ArrayList<String[]>();
-		list.add(new String[] {"/account/list/savings", "List only savings"});		
-		model.addAttribute("_menuadd", list);
 		
 		return "accountForm";
 	}
