@@ -68,6 +68,11 @@ public class FieldEditorSupport {
 		String tagName = null, inputType = "";
 		String rows = null, cols = null;
 		FieldType fieldType = this.field.getType();
+		
+		if (fieldType == FieldType.layout) {
+			return "";
+		}
+		
 		int fieldSize = this.field.getSize();
 		
 		if (

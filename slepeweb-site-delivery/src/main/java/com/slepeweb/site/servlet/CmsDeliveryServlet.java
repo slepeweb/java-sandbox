@@ -36,6 +36,22 @@ import com.slepeweb.site.service.SiteCookieService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+/*
+ * An IMPORTANT NOTE regarding http redirection. Claude says:
+ * sendRedirect(String) sends a 302 Found, and for historical reasons browsers (and most HTTP clients) 
+ * turn a redirected POST into a GET and drop the body. To keep the method and body, 
+ * send 307 Temporary Redirect or 308 Permanent Redirect instead.
+ * 
+ * TODO: On Tomcat 11, you can retain the POST intent by using: 
+ * response.sendRedirect(target, HttpServletResponse.SC_TEMPORARY_REDIRECT);
+ * 
+ * or:
+ * response.sendRedirect(target, HttpServletResponse.SC_PERMANENT_REDIRECT);
+ * 
+ * the latter variant makes the request cacheable.
+ * 
+ * At the time of writing, we are running Tomcat 10.1.
+ */
 @Component
 public class CmsDeliveryServlet {
 	private static Logger LOG = Logger.getLogger(CmsDeliveryServlet.class);

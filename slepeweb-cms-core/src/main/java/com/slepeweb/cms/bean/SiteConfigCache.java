@@ -13,12 +13,18 @@ import com.slepeweb.cms.service.SiteConfigService;
 
 import jakarta.annotation.PostConstruct;
 
+/**
+ * This SiteConfigCache maps site configuration properties by siteId.
+ * Properties for a siteId value of 0L are interpreted as global properties,
+ * meaning that they apply to ALL sites.
+ */
 @Component
 public class SiteConfigCache {
 		
 	@Autowired private SiteConfigService siteConfigService;
 	
 	private static Logger LOG = Logger.getLogger(SiteConfigCache.class);
+	private static long GLOBAL_SITE_ID = -1L;
 
 	private Map<Long, SiteConfig> map;
 	
@@ -52,9 +58,11 @@ public class SiteConfigCache {
 		}
 		
 		// siteId == 0 represents global configs
-		if (value == null && siteId.longValue() != 0L) {
-			sc = get(0L);
-			value = sc.get(name);
+		if (value == null && siteId.longValue() != GLOBAL_SITE_ID) {
+			sc = get(GLOBAL_SITE_ID);
+			if (sc != null) {
+				value = sc.get(name);
+			}
 		}
 		
 		return value != null ? value : dflt;
@@ -84,6 +92,9 @@ public class SiteConfigCache {
 	}
 	
 		
+	/**
+	 * A SiteConfig object contains all configuration properties for a site.
+	 */
 	public static class SiteConfig {
 		
 		private Long siteId;
