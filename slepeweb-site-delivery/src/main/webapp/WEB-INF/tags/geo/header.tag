@@ -1,5 +1,7 @@
 <%@ tag %><%@ include file="/WEB-INF/jsp/tagDirectives.jsp" %>
 
+<gen:debug><!-- tags/geo/header.tag --></gen:debug>
+
 <header>
 	<nav class="navbar">
 		<div class="brand-title">

@@ -236,7 +236,7 @@ public class CmsDeliveryServlet {
 		 * rather than displaying the minipath in the browser url, we'll show the item url instead.
 		 */
 		// Avoid displaying minipaths, if possible, by redirecting requests
-		if (r.isMiniPath() && r.getSite().getId().equals(item.getSite().getId())) {
+		if (r.isMiniPath() && ! item.isForeigner()) {
 			res.sendRedirect(item.getUrl() + r.getQueryString());
 			return;
 		}
@@ -248,17 +248,16 @@ public class CmsDeliveryServlet {
 		 */
 		if (
 				item.getSite().isSecured() &&
-				item.isPage() && 
 				r.isMiniPath() &&
+				item.isPage() && 
+				item.isForeigner() &&
 				r.hasPasskey()) {
 			
 			/*
 			 * Add a passkey to the url, and specify the delivery host for the site that this item belongs to,
 			 * before redirecting to the modified item url.
 			 */
-			String url = String.format("//%s%s?_passkey=%s", 
-					item.getSite().getDeliveryHost().getNameAndPort(), item.getUrl(), r.getPasskey().encode());
-			
+			String url = String.format("%s?_passkey=%s", item.getFullDeliveryUrl(), r.getPasskey().encode());
 			res.sendRedirect(url);
 			return;
 		}

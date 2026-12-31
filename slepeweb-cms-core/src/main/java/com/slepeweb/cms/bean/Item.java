@@ -415,17 +415,15 @@ public class Item extends CmsBean {
 	}
 	
 	public String getUrl() {
-		String path = /*isMiniPath() ? getMiniPath() :*/ getPath();
-		return getSite().isMultilingual() ? 
-				String.format("/%s%s", getLanguage(), path) : path;
+		if (! isForeigner()) {
+			return getSite().isMultilingual() ? String.format("/%s%s", getLanguage(), getPath()) : getPath();
+		}
+		
+		return getMiniPath();
 	}
 	
-	public String getUrl(String lang) {
-		return String.format("/%s%s", lang, getPath());
-	}
-	
-	public String getLanguagePath() {
-		return String.format("/%s%s", this.requestPack.getLanguage(), this.path);
+	public String getFullDeliveryUrl() {
+		return getSite().getDeliveryHost().getNamePortAndProtocol() + getUrl();
 	}
 	
 	public String refreshPath() {
@@ -939,12 +937,11 @@ public class Item extends CmsBean {
 	
 	// Is this item's site match the host (/site) in the request?
 	public boolean isForeigner() {
-		if (this.requestPack == null) {
-			// Haven't a clue
-			return false;
+		if (this.requestPack != null && this.requestPack.getSite() != null) {
+			return ! this.site.getId().equals(this.requestPack.getSite().getId());
 		}
 		
-		return ! this.requestPack.getSite().getId().equals(this.site.getId());
+		return false;
 	}
 
 	// Does this item pass access rules set in db table 'access'
