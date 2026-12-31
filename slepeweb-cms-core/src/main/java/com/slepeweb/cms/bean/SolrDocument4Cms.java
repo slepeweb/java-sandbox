@@ -55,10 +55,10 @@ public class SolrDocument4Cms {
 			setPath(i.getPath()).
 			setType(i.getType().getName()).
 			
-			setTitle(CmsUtil.getFieldValue(i, FieldName.TITLE, language, false, null)).
-			setSubtitle(CmsUtil.getFieldValue(i, FieldName.SUBTITLE, language, false, null)).
-			setTeaser(CmsUtil.getFieldValue(i, FieldName.TEASER, language, false, null)).
-			setBodytext(CmsUtil.getFieldValue(i, FieldName.BODYTEXT, language, true, null)).
+			setTitle(CmsUtil.getFieldValue(i, FieldName.TITLE, language, null)).
+			setSubtitle(CmsUtil.getFieldValue(i, FieldName.SUBTITLE, language, null)).
+			setTeaser(CmsUtil.getFieldValue(i, FieldName.TEASER, language, null)).
+			setBodytext(CmsUtil.getFieldValue(i, FieldName.BODYTEXT, language, null)).
 			
 			setTags(i.getTagsAsString()).
 			setEditable(i.isEditable()).

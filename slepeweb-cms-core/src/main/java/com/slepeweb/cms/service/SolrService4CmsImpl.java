@@ -111,8 +111,8 @@ public class SolrService4CmsImpl extends SolrService4CmsBase implements SolrServ
 				doc = new SolrDocument4Cms(i, language);
 				
 				if (! i.getSite().getShortname().equals("pho") && i.getType().isImage()) {
-					doc.setTitle(CmsUtil.getFieldValue(i, FieldName.ALT_TEXT, language, false, null));
-					doc.setTeaser(CmsUtil.getFieldValue(i, FieldName.CAPTION, language, false, null));
+					doc.setTitle(CmsUtil.getFieldValue(i, FieldName.ALT_TEXT, language,  null));
+					doc.setTeaser(CmsUtil.getFieldValue(i, FieldName.CAPTION, language,  null));
 				}
 				
 				if (StringUtils.isBlank(doc.getTitle())) {
@@ -123,7 +123,7 @@ public class SolrService4CmsImpl extends SolrService4CmsBase implements SolrServ
 				// >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 				// For test site
 				if (i.getSite().getShortname().equals("z")) {
-					if (StringUtils.isNotBlank(s = CmsUtil.getFieldValue(i, "ztitle", language, false, null))) {
+					if (StringUtils.isNotBlank(s = CmsUtil.getFieldValue(i, "ztitle", language,  null))) {
 						doc.setTitle(s);
 					}
 				}
@@ -132,7 +132,7 @@ public class SolrService4CmsImpl extends SolrService4CmsBase implements SolrServ
 				// >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 				// For sws site: accumulating content from page components
 				if (i.getSite().getShortname().equals("sws")) {
-					StringBuilder sbBody = new StringBuilder(CmsUtil.getFieldValue(i, FieldName.BODYTEXT, language, true, null));
+					StringBuilder sbBody = new StringBuilder(CmsUtil.getFieldValue(i, FieldName.BODYTEXT, language, null));
 					StringBuilder sbSubtitle = new StringBuilder();
 					
 					for (Link l : i.getComponents()) {
@@ -149,7 +149,7 @@ public class SolrService4CmsImpl extends SolrService4CmsBase implements SolrServ
 				// >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 				// For anc site
 				if (i.getSite().getShortname().equals("anc")) {
-					doc.setBodytext(CmsUtil.getFieldValue(i, FieldName.OVERVIEW, language, true, null));
+					doc.setBodytext(CmsUtil.getFieldValue(i, FieldName.OVERVIEW, language, null));
 					
 					if (i.getType().getName().equals("Boy") || i.getType().getName().equals("Girl")) {
 						StringBuilder sb = new StringBuilder(i.getFieldValue("firstname")).append(" ").
@@ -161,11 +161,11 @@ public class SolrService4CmsImpl extends SolrService4CmsBase implements SolrServ
 							fullName = "(Un-named)";
 						}
 						doc.setTitle(fullName);
-						doc.setTeaser(StringUtils.abbreviate(CmsUtil.getFieldValue(i, FieldName.OVERVIEW, language, false, null), MAX_WIDTH));
+						doc.setTeaser(StringUtils.abbreviate(CmsUtil.getFieldValue(i, FieldName.OVERVIEW, language, null), MAX_WIDTH));
 					}
 					else if (i.getType().getName().equals("Document")) {
-						doc.setTitle(CmsUtil.getFieldValue(i, FieldName.HEADING, language, false, null));
-						doc.setTeaser(StringUtils.abbreviate(CmsUtil.getFieldValue(i, FieldName.OVERVIEW, language, false, null), MAX_WIDTH));
+						doc.setTitle(CmsUtil.getFieldValue(i, FieldName.HEADING, language, null));
+						doc.setTeaser(StringUtils.abbreviate(CmsUtil.getFieldValue(i, FieldName.OVERVIEW, language, null), MAX_WIDTH));
 					}
 				}
 				// <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -175,7 +175,7 @@ public class SolrService4CmsImpl extends SolrService4CmsBase implements SolrServ
 				if (i.getSite().getShortname().equals("pho")) {
 					if (isPhoMedia(doc.getType())) {
 						// Date-ish for media types
-						s = CmsUtil.getFieldValue(i, FieldName.DATEISH, false, null);
+						s = CmsUtil.getFieldValue(i, FieldName.DATEISH, null);
 						if (s != null) {	
 							Dateish ish = new Dateish(s);
 							doc.setExtraStr1(ish.toSortableString());

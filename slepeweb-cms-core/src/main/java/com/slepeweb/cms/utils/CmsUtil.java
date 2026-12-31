@@ -61,19 +61,18 @@ public class CmsUtil {
 		return result;
 	}
 	
-	public static String getFieldValue(Item i, String variable, boolean resolve, String dflt) {
-		return getFieldValue(i, variable, i.getSite().getLanguage(), resolve, dflt);
+	public static String getFieldValue(Item i, String variable, String dflt) {
+		return getFieldValue(i, variable, i.getSite().getLanguage(), dflt);
 	}
 	
-	public static String getFieldValue(Item i, String variable, String language, boolean resolve, String dflt) {
+	public static String getFieldValue(Item i, String variable, String language, String dflt) {
 		FieldValue fv = i.getFieldValueObj(variable, language);
-		String result = dflt;
 		
 		if (fv != null) {
-			result = resolve ? fv.getStringValueResolved() : fv.getStringValue();
+			return fv.getStringValue();
 		}
 		
-		return result;
+		return dflt;
 	}
 	
 	public static boolean isAppropriate4Navigation(Item i) {
